@@ -78,6 +78,19 @@ nav a:hover, .section-heading a:hover, .card a:hover { color: var(--accent); }
 .filter-body p { margin: 14px 0 0; }
 .chip { padding: 5px 8px; margin: 0 4px 4px 0; font-size: 12px; }
 .dot { width: 10px; height: 10px; border: 1px solid #888; border-radius: 50%; }
+.size-filters { margin-top: 8px; }
+.filters .size-filters summary { padding: 4px 0; font-size: 13px; }
+.size-group { margin-top: 5px; }
+.size-group small { display: block; margin-bottom: 3px; color: var(--muted); }
+.product-colors { margin-block: 16px; }
+.product-colors > div { margin-top: 5px; }
+.product-colors .chip { min-height: 38px; }
+.product-price b { font-size: 26px; }
+.color-links { display: flex; gap: 1px; margin-top: 3px; }
+.color-links a { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; }
+.color-links .dot { width: 15px; height: 15px; }
+.color-links a:hover { background: var(--panel); }
+.cats a > span > span { flex-shrink: 0; }
 .range, .bar { display: flex; gap: 8px; }
 .bar { flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
 .bar button { margin: 0; font-size: 12px; }
