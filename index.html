@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="store.css?v=menu"></head><body>
+<link rel="stylesheet" href="store.css?v=phoi-do"></head><body>
 <a class="skip" href="#app">Đến nội dung</a>
 <div class="notice">Cửa hàng mô phỏng · Vui lòng dùng thông tin mẫu khi đặt hàng</div>
 <header class="site-header"><div class="header-inner">
@@ -111,7 +111,7 @@ function toggleFavorite(button,id){
   const saved=inFavorites(id);
   button.setAttribute('aria-pressed',saved);
   button.setAttribute('aria-label',saved?'Bỏ lưu sản phẩm':'Lưu sản phẩm');
-  if(loai==='Đã lưu'&&!cur){ve();$('#loai')?.focus()}
+  if(loai==='Đã lưu'&&$('#luoi')){ve();$('#loai')?.focus()}
   toast(saved?'Đã lưu sản phẩm':'Đã bỏ lưu sản phẩm');
 }
 const the=p=>{const i=khopBienThe(p,F.mau),url=linkSP(p.id,i);return `<article class="card">
@@ -138,11 +138,48 @@ function bangSize(p){
   if(p.sz===BELT)return bangDo('lung');
   return bang(['Size','Chiều cao','Cân nặng'],p.sz===J?BS.jean:BS.top);
 }
-function home(){cur=0;
+
+const LOOKS=[
+  {key:'di-lam',title:'Gọn gàng đi làm',photo:'phoi-do-cong-so',alt:'Người mẫu phối áo len màu yến mạch với quần âu xám và giày Oxford',description:'Sơ mi, quần âu và giày da cho những ngày cần ăn mặc chỉn chu.',items:[10,12,13,14,15,21]},
+  {key:'cuoi-tuan',title:'Thoải mái cuối tuần',photo:'phoi-do-cuoi-tuan',alt:'Người mẫu mặc bomber xanh ô liu, jeans và sneaker trắng',description:'Áo khoác nhẹ, denim và sneaker cho những buổi hẹn ngoài phố.',items:[11,7,6,17,9,18]},
+  {key:'giay-phu-kien',title:'Giày và phụ kiện',photo:'phoi-do-phu-kien',alt:'Giày Oxford đen và thắt lưng da đỏ vang trên bậc đá sáng màu',description:'Phối giày da với thắt lưng cùng tông, hoặc đổi sang sneaker khi muốn thoải mái hơn.',items:[15,16,21,22,17,20]},
+  {key:'hang-ngay',title:'Dễ phối mỗi ngày',photo:'lookbook-hang-ngay',alt:'Hai người mẫu phối sơ mi linen với quần âu và áo polo với jeans',description:'Từ sơ mi linen và quần âu ban ngày đến polo và jeans sau giờ làm.',items:[12,14,1,6,17,21]}
+];
+const linkLook=key=>'#bo-suu-tap/'+key;
+const anhLook=(look,urgent=false)=>img('assets/'+look.photo+'.jpg',look.alt,'',urgent);
+const XEM_PHOI_DO=LOOKS[3];
+function khoiPhoiDo(){
+  return `<section class="w look-section" id="phoi-do" aria-labelledby="look-heading">
+    <div class="section-heading"><h2 id="look-heading">Gợi ý phối đồ</h2><a href="#ds" onclick="xem('Tất cả');return false">Xem mọi sản phẩm ↗</a></div>
+    <div class="look-grid">${LOOKS.slice(0,3).map(look=>`<article class="look-card">
+      <a href="${linkLook(look.key)}">${anhLook(look)}<div class="look-caption"><h3>${look.title}</h3><span aria-hidden="true">↗</span></div></a>
+    </article>`).join('')}</div>
+  </section>
+  <section class="w featured" aria-labelledby="featured-heading">
+    <div class="section-heading"><h2 id="featured-heading">Sản phẩm nổi bật</h2><a href="#ds" onclick="xem('Tất cả');return false">Xem danh mục ↗</a></div>
+    <div class="grid">${[1,13,17,21].map(id=>the(sp(id))).join('')}</div>
+  </section>
+  <section class="w story" aria-labelledby="story-heading"><div class="story-panel">
+     <a class="story-photo" href="${linkLook(XEM_PHOI_DO.key)}" aria-label="Xem bộ sưu tập ${XEM_PHOI_DO.title}">${anhLook(XEM_PHOI_DO)}</a>
+     <div class="story-copy"><h2 id="story-heading">${XEM_PHOI_DO.title}</h2><p>${XEM_PHOI_DO.description}</p><a class="primary" href="${linkLook(XEM_PHOI_DO.key)}">Xem các mẫu trong bộ sưu tập <span aria-hidden="true">↗</span></a></div>
+  </div></section>`;
+}
+function trangPhoiDo(look){
+  cur=0;
+  document.title=look.title+' | M STORE';
+  $('#app').innerHTML=`<article class="w look-page">
+    <div class="policy-crumb"><a href="#phoi-do">Gợi ý phối đồ</a><span aria-hidden="true">/</span><span>${look.title}</span></div>
+    <div class="look-intro"><div class="look-intro-photo">${anhLook(look,true)}</div>
+    <div class="look-intro-copy"><h1>${look.title}</h1><p>${look.description}</p><a class="primary" href="#look-products" onclick="document.querySelector('#look-products').scrollIntoView();return false">Xem sản phẩm <span aria-hidden="true">↓</span></a></div></div>
+    <section class="look-products" id="look-products"><div class="section-heading"><h2>Sản phẩm trong bộ sưu tập</h2><a href="#phoi-do">Các cách phối khác ↗</a></div>
+    <div class="grid">${look.items.map(id=>the(sp(id))).join('')}</div></section>
+  </article>`;
+}
+function home(){cur=0;document.title='M STORE | Thời trang nam hằng ngày';
 const chip=(k,v,h)=>`<button class="o chip ${F[k].includes(v)?'sel':''}" onclick="tog(this,'${k}','${v}')">${h||v}</button>`,
 so=(k,ph)=>`<input type="number" min="0" placeholder="${ph}" aria-label="${ph}" value="${F[k]}" oninput="F.${k}=this.value;ve()">`;
 $('#app').innerHTML=`<section class="hero" aria-labelledby="hero-title">
- <div class="hero-copy"><p class="eyebrow">Thời trang nam</p><h1 id="hero-title">Đẹp từ những<br>điều cơ bản<span>.</span></h1><p>Áo, quần, giày và phụ kiện dễ phối cho ngày đi làm lẫn cuối tuần.</p><a class="primary" href="#ds" onclick="xem('Tất cả');return false">Khám phá sản phẩm <span aria-hidden="true">↗</span></a></div>
+ <div class="hero-copy"><p class="eyebrow">Thời trang nam</p><h1 id="hero-title">Đẹp từ những<br>điều cơ bản<span>.</span></h1><p>Áo, quần, giày và phụ kiện dễ phối cho ngày đi làm lẫn cuối tuần.</p><a class="primary" href="#ds" onclick="xem('Tất cả');return false">Khám phá sản phẩm <span aria-hidden="true">↗</span></a><a class="hero-look-link" href="#phoi-do">Xem gợi ý phối đồ ↗</a></div>
  <div class="hero-photo">${img('assets/lookbook.jpg','Hai người mẫu mặc áo polo và sơ mi trắng phối quần jeans','',true)}</div>
 </section>
 <section class="services" aria-label="Thông tin mua hàng">
@@ -150,6 +187,7 @@ $('#app').innerHTML=`<section class="hero" aria-labelledby="hero-title">
 <button onclick="location.hash='doi-tra'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></svg> <span><b>Đổi trả trong 30 ngày</b><small>Xem điều kiện đổi trả</small></span></button>
 <button onclick="troGiup('size')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 15 12-12 6 6L9 21zM11 7l3 3m-6 0 2 2m-5 1 3 3"/></svg> <span><b>Chọn size dễ dàng</b><small>Tham khảo bảng kích cỡ</small></span></button>
 </section>
+${khoiPhoiDo()}
 <section class="w browse" aria-labelledby="categories"><div class="section-heading"><h2 id="categories">Mua theo danh mục</h2><a href="#ds" onclick="xem('Tất cả');return false">Xem tất cả ↗</a></div><div class="cats">${[['Áo ba lỗ',7],['Áo khoác & áo len',9],['Quần âu',13],['Giày da',15],['Sneaker',17],['Giày thể thao',19],['Thắt lưng da',21],['Áo sơ mi',12]].map(([c,id])=>`<a href="#ds" onclick="xem('${c}');return false">${img(sp(id).anh[0],c)}<span>${c}<span aria-hidden="true">↗</span></span></a>`).join('')}</div></section>
 <section class="w catalog" id="ds" aria-labelledby="catalog-title"><div class="section-heading"><h2 id="catalog-title">Sản phẩm</h2><span id="kq" aria-live="polite"></span></div><div class="shop"><details class="filters" open><summary>Bộ lọc</summary><div class="filter-body">
 <details class="size-filters"><summary>Kích cỡ</summary>${nhomSize(A,'Áo',chip)}${nhomSize(Q,'Quần',chip)}${nhomSize(EU,'Giày (EU)',chip)}${nhomSize(BELT,'Thắt lưng',chip)}</details>
@@ -194,7 +232,7 @@ function veMenu(){
         ${products?`<div class="mega-products">${products}</div>`:''}
       </div>
     </div>`;
-  }).join('');
+  }).join('')+'<a class="nav-home" href="#phoi-do">Phối đồ</a>';
 }
 let menuDangMo=-1,moBangRe=false;
 function moMenu(i,hover=false){
@@ -258,6 +296,7 @@ function timTuMenu(ev){
 const docAnToan=s=>{try{return decodeURIComponent(s)}catch{return ''}};
 function chinhSach(doiTra){
   const title=doiTra?'Chính sách đổi trả':'Thông tin giao hàng';
+  document.title=title+' | M STORE';
   const content=doiTra?
     '<h2>Thời hạn và điều kiện</h2><ul><li>Đổi trả trong vòng 30 ngày đối với sản phẩm còn nguyên tem, chưa giặt và chưa qua sử dụng.</li><li>Miễn phí cho lần đổi kích cỡ đầu tiên.</li></ul><h2>Kiểm tra đơn cần đổi</h2><ol><li>Đăng nhập và mở mục Đơn hàng để xem mã đơn mẫu.</li><li>Mở trang sản phẩm để kiểm tra kích cỡ và màu đang hiển thị.</li></ol><button onclick="don()">Xem đơn hàng</button>':
     '<h2>Thời gian giao dự kiến</h2><p>Giao hàng toàn quốc trong 2–4 ngày làm việc.</p><h2>Phí vận chuyển</h2><ul><li>Đơn dưới 500.000 ₫ có phí giao hàng 30.000 ₫.</li><li>Miễn phí giao hàng cho đơn từ 500.000 ₫.</li></ul><h2>Phương thức thanh toán</h2><p>Đơn mô phỏng có hai lựa chọn là thanh toán khi nhận hàng và chuyển khoản ngân hàng.</p>';
@@ -284,6 +323,7 @@ function troGiup(topic){
 function ct(id){
 const p=sp(id),variant=p.bienThe?.[mauChon],mau=variant?.[0],anh=variant?.[1]||p.anh[ai];
 cur=id;
+document.title=p.ten+' | M STORE';
 const T={mo:`<p>${p.mo}</p><ul>${p.dd.map(x=>`<li>${x}</li>`).join('')}</ul>`,tp:bang(['Thông số','Chi tiết'],p.mau?[...p.tp,['Màu sắc',mau||p.mau]]:p.tp),size:bangSize(p)+'<p><small>Bảng size mẫu, chỉ mang tính tham khảo. Nếu số đo nằm giữa hai size, nên chọn size lớn hơn.</small></p>',cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>',dg:(p.dg.length?p.dg.map(r=>`<p><b>${esc(r[0])}</b> <span class="st">${sao(r[1])}</span><br>${esc(r[2])}</p>`).join('')+'<p><small>Đánh giá mẫu.</small></p>':'<p>Chưa có đánh giá mẫu.</p>')}[tab];
 $('#app').innerHTML=`<div class="w"><p><a href="#" onclick="veTrangChu();return false">Trang chủ</a> / ${p.loai} / ${p.ten}</p><div class="ct"><div>${img(anh,ai?'Hình vẽ minh họa '+p.ten:[p.ten,mau].filter(Boolean).join(' – '),'',true)}<div class="th">${p.anh.length>1?p.anh.map((a,i)=>`<button class="thumb" aria-label="${['Ảnh sản phẩm','Minh họa mặt trước','Minh họa mặt sau','Minh họa cận cảnh'][i]}" aria-pressed="${i===ai}" onclick="ai=${i};ct(${id});$('.thumb[aria-pressed=true]')?.focus()">${img(a,p.ten,i==ai?'on':'')}</button>`).join(''):''}</div></div><div><h1 style="margin:0">${p.ten}</h1><p>Mã: ${p.ma}${p.dg.length?` · <span class="st">${sao(dtb(p))}</span> ${dtb(p).toFixed(1)} (${p.dg.length} đánh giá)`:''}${p.ban?` · Đã bán ${money(p.ban)}`:''}</p><p class="gia product-price">${gia(p)}${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}</p><p>${p.mo}</p>
 ${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map(([label],j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<p><b>Kích cỡ</b> ${sz?'':'<small class="err">(chưa chọn)</small>'}<br>${p.sz.map(s=>`<button class="o ${s==sz?'sel':''}" onclick="sz='${s}';ct(${id})">${s}</button>`).join('')} <a href="#" onclick="tab='size';ct(${id});$('.tabs .on').focus();return false">Hướng dẫn chọn size</a></p><p><b>Số lượng</b><br><button class="o" onclick="qty=Math.max(1,qty-1);ct(${id})">−</button> ${qty} <button class="o" onclick="qty=Math.min(${p.ton},qty+1);ct(${id})">+</button> <small>Còn ${p.ton} sản phẩm</small></p><p><button onclick="them(${id})">Thêm vào giỏ</button><button class="o" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>
@@ -320,6 +360,10 @@ function route(){
   const hash=location.hash;
   if(hash==='#app')return;
   dongMenu();
+  if(hash.startsWith('#bo-suu-tap/')){
+    const look=LOOKS.find(item=>linkLook(item.key)===hash);
+    if(look){trangPhoiDo(look);return scrollTo(0,0)}
+  }
   if(hash==='#giao-hang'||hash==='#doi-tra'){
     chinhSach(hash==='#doi-tra');
     return scrollTo(0,0);
@@ -348,7 +392,7 @@ function route(){
     }
   }
   home();
-  if(hash==='#ds')$('#ds').scrollIntoView();
+  if(hash==='#ds'||hash==='#phoi-do')$(hash).scrollIntoView();
   else scrollTo(0,0);
 }
 /* ===== Chatbox tư vấn tự động (theo từ khóa) ===== */
