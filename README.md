@@ -30,7 +30,7 @@ Chế độ dùng thử sử dụng giỏ và lịch sử đơn riêng. Người
 | Tìm kiếm | Chuẩn hóa chữ thường, dấu tiếng Việt và chữ đ trước khi so khớp tên, mã, danh mục và màu. |
 | Biến thể | Canvas đổi màu vùng chất liệu trên ảnh gốc. Mỗi tùy chọn màu có liên kết trực tiếp. Mỗi dòng giỏ được xác định bằng mã sản phẩm, kích cỡ và màu. |
 | Lưu trữ | `localStorage` lưu giỏ, sản phẩm yêu thích và đơn mẫu. `sessionStorage` giữ trạng thái dùng thử trong tab hiện tại. |
-| Tài nguyên | Ảnh minh họa được tạo bằng AI. Giá, tồn kho và đánh giá dùng cho mô phỏng. Cách tổ chức trang danh mục tham khảo từ [YODY](https://yody.vn/). |
+| Tài nguyên | Ảnh sản phẩm được tạo bằng AI. Giá và tồn kho dùng cho mô phỏng. Cách tổ chức trang danh mục tham khảo từ [YODY](https://yody.vn/). |
 
 Dự án hiện dùng dữ liệu tĩnh và chỉ xử lý ở trình duyệt. Hệ thống đơn hàng dùng chung, xác thực phía máy chủ và thanh toán thật là các bước phát triển tiếp theo.
 
