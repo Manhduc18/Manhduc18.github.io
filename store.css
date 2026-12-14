@@ -122,11 +122,7 @@ input, select, textarea { min-width: 0; width: 100%; border: 1px solid #d5d0c7; 
 .ct .gia { margin: 12px 0; }
 .ct button, dialog button { margin: 3px 4px 3px 0; }
 .st { color: #8b5907; }
-.th, .tabs { display: flex; flex-wrap: wrap; gap: 5px; }
-.th { margin-top: 6px; }
-.th .thumb { background: transparent; padding: 0; border: 1px solid transparent; }
-.th .thumb[aria-pressed=true] { border-color: var(--ink); }
-.th img { width: 55px; aspect-ratio: 4/5; object-fit: cover; }
+.tabs { display: flex; flex-wrap: wrap; gap: 5px; }
 .tabs { margin-top: 30px; border-bottom: 1px solid var(--line); }
 .tabs button { background: transparent; color: var(--ink); border-width: 0 0 2px; border-color: transparent; padding: 10px 8px; }
 .tabs button.on { border-color: var(--accent); color: var(--accent); }

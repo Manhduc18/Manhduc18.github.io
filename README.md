@@ -2,9 +2,9 @@
 
 Dự án frontend mô phỏng cửa hàng thời trang nam. Người xem có thể duyệt bộ sưu tập, tìm sản phẩm, chọn màu và kích cỡ, rồi đặt một đơn mẫu ngay trong trình duyệt.
 
-[**Mở chế độ phỏng vấn**](https://manhduc18.github.io/#demo) · [Xem cửa hàng](https://manhduc18.github.io/)
+[**Mở chế độ phỏng vấn**](https://manhduc18.github.io/webbanhang/#demo) · [Xem cửa hàng](https://manhduc18.github.io/webbanhang/)
 
-[![Giao diện dùng thử M STORE](assets/portfolio-preview.jpg)](https://manhduc18.github.io/#demo)
+[![Giao diện dùng thử M STORE](assets/portfolio-preview.jpg)](https://manhduc18.github.io/webbanhang/#demo)
 
 ## Demo trong 60–90 giây
 
@@ -17,7 +17,7 @@ Chế độ dùng thử sử dụng giỏ và lịch sử đơn riêng. Người
 
 ## Những gì có thể khám phá
 
-- 22 sản phẩm và bốn bộ sưu tập phối đồ. Một số sản phẩm có ảnh riêng cho từng màu.
+- 22 sản phẩm và bốn bộ sưu tập phối đồ. Các sản phẩm có tùy chọn màu dùng chung một ảnh gốc để giữ phom dáng, góc chụp và nền ảnh.
 - Menu danh mục có ảnh, tìm kiếm theo tên hoặc mã, lọc theo danh mục, màu, kích cỡ và giá.
 - Trang chi tiết có bảng size theo nhóm hàng, sản phẩm liên quan và giỏ hàng lưu riêng từng tổ hợp màu và size.
 - Giao diện thích ứng cho máy tính và điện thoại. Các trang giao hàng, đổi trả và trợ lý trả lời theo từ khóa đều dùng dữ liệu mẫu.
@@ -28,7 +28,7 @@ Chế độ dùng thử sử dụng giỏ và lịch sử đơn riêng. Người
 | --- | --- |
 | Giao diện | HTML, CSS và JavaScript thuần. GitHub Pages phục vụ tệp tĩnh, không cần bước build. |
 | Tìm kiếm | Chuẩn hóa chữ thường, dấu tiếng Việt và chữ đ trước khi so khớp tên, mã, danh mục và màu. |
-| Biến thể | Màu quyết định ảnh sản phẩm và có thể mở bằng liên kết trực tiếp. Mỗi dòng giỏ được xác định bằng mã sản phẩm, kích cỡ và màu. |
+| Biến thể | Canvas đổi màu vùng chất liệu trên ảnh gốc. Mỗi tùy chọn màu có liên kết trực tiếp. Mỗi dòng giỏ được xác định bằng mã sản phẩm, kích cỡ và màu. |
 | Lưu trữ | `localStorage` lưu giỏ, sản phẩm yêu thích và đơn mẫu. `sessionStorage` giữ trạng thái dùng thử trong tab hiện tại. |
 | Tài nguyên | Ảnh minh họa được tạo bằng AI. Giá, tồn kho và đánh giá dùng cho mô phỏng. Cách tổ chức trang danh mục tham khảo từ [YODY](https://yody.vn/). |
 
@@ -36,7 +36,7 @@ Dự án hiện dùng dữ liệu tĩnh và chỉ xử lý ở trình duyệt. H
 
 ## Chạy trên máy
 
-Mở `index.html` trong trình duyệt. Nếu muốn dùng máy chủ cục bộ, chạy lệnh sau trong thư mục dự án rồi mở [localhost:8000](http://localhost:8000/).
+Chạy lệnh sau trong thư mục dự án rồi mở [localhost:8000](http://localhost:8000/) để dùng đầy đủ chức năng đổi màu trên ảnh.
 
 ```sh
 python -m http.server 8000
