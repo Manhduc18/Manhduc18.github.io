@@ -5,9 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="store.css?v=phoi-do"></head><body>
+<link rel="stylesheet" href="store.css?v=portfolio"></head><body>
 <a class="skip" href="#app">Đến nội dung</a>
-<div class="notice">Cửa hàng mô phỏng · Vui lòng dùng thông tin mẫu khi đặt hàng</div>
+<div class="notice"><span>Cửa hàng mô phỏng</span><span id="demo-status"></span></div>
 <header class="site-header"><div class="header-inner">
   <a class="brand" href="#" onclick="veTrangChu();return false" aria-label="M STORE, trang chủ"><span>M</span> STORE</a>
   <form class="header-search" role="search" onsubmit="timTuMenu(event)">
@@ -17,14 +17,14 @@
   <div class="actions">
     <button class="icon" aria-label="Sản phẩm đã lưu" title="Sản phẩm đã lưu" onclick="xem('Đã lưu')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 4-8.8 9.3-8.8 9.3S3.2 12.8 3.2 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.8 1.8Z"/></svg></button>
     <span id="acc"></span>
-    <button class="icon bag" aria-label="Giỏ hàng" title="Giỏ hàng" onclick="gio()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> <span id="sl">0</span></button>
+    <button class="icon bag" aria-label="Giỏ hàng" title="Giỏ hàng" onclick="gio()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg> <span id="sl" aria-live="polite">0</span></button>
   </div>
 </div><nav class="site-nav" id="site-nav" aria-label="Danh mục chính"></nav></header>
 <main id="app" tabindex="-1"></main>
 <footer><div class="footer-inner">
   <div><a href="#" class="brand" onclick="veTrangChu();return false"><span>M</span> STORE</a><p>Thời trang nam hằng ngày.</p><small>Trang web mô phỏng. Hình ảnh, giá và đánh giá dùng để minh họa.</small></div>
   <div><h2>Mua sắm</h2><a href="#ds" onclick="xem('Tất cả');return false">Tất cả sản phẩm</a><button onclick="xem('Đã lưu')">Sản phẩm đã lưu</button><button onclick="don()">Đơn hàng</button></div>
-  <div><h2>Hỗ trợ</h2><a href="#giao-hang">Giao hàng</a><a href="#doi-tra">Chính sách đổi trả</a><button onclick="troGiup('size')">Hướng dẫn chọn size</button><button onclick="moChat(true)">Trợ lý mua sắm</button></div>
+  <div><h2>Hỗ trợ</h2><a href="#demo">Dùng thử dự án</a><a href="#giao-hang">Giao hàng</a><a href="#doi-tra">Chính sách đổi trả</a><button onclick="troGiup('size')">Hướng dẫn chọn size</button><button onclick="moChat(true)">Trợ lý mua sắm</button></div>
 </div></footer>
 <dialog id="dlg" aria-label="Thông tin M STORE"></dialog>
 <button id="cbtn" aria-label="Tư vấn mua sắm" aria-expanded="false" aria-controls="chat" onclick="moChat()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4.2a8.5 8.5 0 1 1 15.6-4.3Z"/><path d="M8 11h8m-8 4h5"/></svg><span>Tư vấn</span></button>
@@ -97,9 +97,14 @@ const hangMoi=[
   {"id":22,"ten":"Thắt lưng da nâu khóa đồng","loai":"Thắt lưng da","gia":379000,"ma":"BELT-002","mau":"Nâu","mo":"Tông nâu cognac và khóa chữ nhật.","dd":["Phù hợp quần jeans hoặc quần âu màu sáng."],"tp":[["Chất liệu","Da bò, khóa hợp kim màu đồng"],["Kiểu dáng","Bản 3,5 cm"],["Bảo quản","Lau bằng khăn mềm, cất nơi khô thoáng."]], "sz":BELT}
 ];
 SP.push(...hangMoi.map(p=>({...p,anh:[`assets/san-pham-${p.id}.jpg`],ban:0,ton:50,dg:[]})));
-const sp=id=>SP.find(p=>p.id==id);let cart=load('cart2',[]),cur=0,loai='Tất cả',tu='',xep=0,sz='',qty=1,ai=0,mauChon=0,tab='mo';
+const sp=id=>SP.find(p=>p.id==id);
+const DEMO_SESSION='mstore-preview-active',DEMO_CART='mstore-preview-cart',DEMO_ORDERS='mstore-preview-orders';
+let dangDemo=false;
+try{dangDemo=sessionStorage.getItem(DEMO_SESSION)==='1'}catch{}
+const khoaGio=()=>dangDemo?DEMO_CART:'cart2';
+let cart=load(khoaGio(),[]),cur=0,loai='Tất cả',tu='',xep=0,sz='',qty=1,ai=0,mauChon=0,tab='mo';
 const tam=()=>cart.reduce((s,c)=>s+sp(c.id).gia*c.q,0),ship=()=>!cart.length||tam()>=5e5?0:3e4,dem=()=>cart.reduce((s,c)=>s+c.q,0),giam=p=>Math.round((1-p.gia/p.cu)*100),dtb=p=>p.dg.reduce((s,r)=>s+r[1],0)/p.dg.length,sao=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
-const luu=()=>{save('cart2',cart);$('#sl').textContent=dem()},D=()=>$('#dlg'),dong='<button type="button" class="o" onclick="D().close()">Đóng</button>';
+const luu=()=>{save(khoaGio(),cart);$('#sl').textContent=dem()},D=()=>$('#dlg'),dong='<button type="button" class="o" onclick="D().close()">Đóng</button>';
 const bang=(h,r)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Chưa có dữ liệu</td></tr>`}</table></div>`;
 function toast(t){document.querySelector('.toast')?.remove();const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;(D().open?D():document.body).append(e);setTimeout(()=>e.remove(),2000)}
 function show(h){D().innerHTML=h;if(!D().open)D().showModal()}
@@ -326,7 +331,7 @@ cur=id;
 document.title=p.ten+' | M STORE';
 const T={mo:`<p>${p.mo}</p><ul>${p.dd.map(x=>`<li>${x}</li>`).join('')}</ul>`,tp:bang(['Thông số','Chi tiết'],p.mau?[...p.tp,['Màu sắc',mau||p.mau]]:p.tp),size:bangSize(p)+'<p><small>Bảng size mẫu, chỉ mang tính tham khảo. Nếu số đo nằm giữa hai size, nên chọn size lớn hơn.</small></p>',cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>',dg:(p.dg.length?p.dg.map(r=>`<p><b>${esc(r[0])}</b> <span class="st">${sao(r[1])}</span><br>${esc(r[2])}</p>`).join('')+'<p><small>Đánh giá mẫu.</small></p>':'<p>Chưa có đánh giá mẫu.</p>')}[tab];
 $('#app').innerHTML=`<div class="w"><p><a href="#" onclick="veTrangChu();return false">Trang chủ</a> / ${p.loai} / ${p.ten}</p><div class="ct"><div>${img(anh,ai?'Hình vẽ minh họa '+p.ten:[p.ten,mau].filter(Boolean).join(' – '),'',true)}<div class="th">${p.anh.length>1?p.anh.map((a,i)=>`<button class="thumb" aria-label="${['Ảnh sản phẩm','Minh họa mặt trước','Minh họa mặt sau','Minh họa cận cảnh'][i]}" aria-pressed="${i===ai}" onclick="ai=${i};ct(${id});$('.thumb[aria-pressed=true]')?.focus()">${img(a,p.ten,i==ai?'on':'')}</button>`).join(''):''}</div></div><div><h1 style="margin:0">${p.ten}</h1><p>Mã: ${p.ma}${p.dg.length?` · <span class="st">${sao(dtb(p))}</span> ${dtb(p).toFixed(1)} (${p.dg.length} đánh giá)`:''}${p.ban?` · Đã bán ${money(p.ban)}`:''}</p><p class="gia product-price">${gia(p)}${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}</p><p>${p.mo}</p>
-${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map(([label],j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<p><b>Kích cỡ</b> ${sz?'':'<small class="err">(chưa chọn)</small>'}<br>${p.sz.map(s=>`<button class="o ${s==sz?'sel':''}" onclick="sz='${s}';ct(${id})">${s}</button>`).join('')} <a href="#" onclick="tab='size';ct(${id});$('.tabs .on').focus();return false">Hướng dẫn chọn size</a></p><p><b>Số lượng</b><br><button class="o" onclick="qty=Math.max(1,qty-1);ct(${id})">−</button> ${qty} <button class="o" onclick="qty=Math.min(${p.ton},qty+1);ct(${id})">+</button> <small>Còn ${p.ton} sản phẩm</small></p><p><button onclick="them(${id})">Thêm vào giỏ</button><button class="o" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>
+${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map(([label],j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<p class="product-size"><b>Kích cỡ</b> ${sz?'':'<small class="err">(chưa chọn)</small>'}<br>${p.sz.map(s=>`<button class="o ${s==sz?'sel':''}" aria-pressed="${s===sz}" onclick="sz='${s}';ct(${id});$('.product-size [aria-pressed=true]')?.focus()">${s}</button>`).join('')} <a href="#" onclick="tab='size';ct(${id});$('.tabs .on').focus();return false">Hướng dẫn chọn size</a></p><p><b>Số lượng</b><br><button class="o" aria-label="Giảm số lượng" data-step="down" onclick="qty=Math.max(1,qty-1);ct(${id});$('[data-step=down]')?.focus()">−</button> ${qty} <button class="o" aria-label="Tăng số lượng" data-step="up" onclick="qty=Math.min(${p.ton},qty+1);ct(${id});$('[data-step=up]')?.focus()">+</button> <small>Còn ${p.ton} sản phẩm</small></p><p><button onclick="them(${id})">Thêm vào giỏ</button><button class="o" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>
 <div class="tabs">${[['mo','Mô tả'],['tp','Thông số'],['size','Bảng size'],['cs','Giao hàng và đổi trả'],['dg','Đánh giá ('+p.dg.length+')']].map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';ct(${id})">${l}</button>`).join('')}</div><div style="padding:16px 0">${T}</div><h2>Sản phẩm liên quan</h2><div class="grid">${SP.filter(x=>x.id!=id).sort((a,b)=>(b.loai==p.loai)-(a.loai==p.loai)).slice(0,4).map(the).join('')}</div></div>`}
 function doiMau(id,i){
   mauChon=i;
@@ -341,7 +346,7 @@ function gio(){show(`<h2>Giỏ hàng</h2>${cart.length?bang(['Sản phẩm','Siz
 function dat(){show(`<h2>Thông tin nhận hàng</h2><form onsubmit="gui(event)"><label>Họ và tên<input name="ten" value="${esc(me.ten)}" required></label><label>Số điện thoại<input name="sdt" type="tel" value="${esc(me.sdt)}" required></label><label>Email<input name="mail" type="email" value="${esc(me.mail)}" required></label><label>Địa chỉ nhận hàng<input name="dc" required></label><label>Ghi chú<textarea name="gc" rows="2"></textarea></label><label>Thanh toán<select name="tt"><option>Thanh toán khi nhận hàng</option><option>Chuyển khoản ngân hàng</option></select></label><p>Tổng thanh toán: <b>${vnd(tam()+ship())}</b></p><p class="err" id="e"></p><button>Xác nhận đặt hàng</button>${dong}</form>`)}
 function gui(ev){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target));if(!cart.length)return gio();if(!/^0\d{9}$/.test(o.sdt))return $('#e').textContent='Số điện thoại gồm 10 số, bắt đầu bằng 0';
 const h={ma:'DH'+Date.now().toString().slice(-6),ngay:new Date().toLocaleDateString('vi-VN'),tt:o.tt,tien:tam()+ship(),sl:dem(),ten:o.ten,mail:me.mail};save('don2',[h,...load('don2',[])]);cart=[];luu();show(`<h2>Đặt hàng thành công</h2><p>Cảm ơn ${esc(o.ten)}. Mã đơn của bạn là <b>${h.ma}</b>, tổng ${vnd(h.tien)}. Đơn mô phỏng được lưu trên trình duyệt này.</p>${dong}`)}
-function don(){if(!me)return dn('Đăng nhập để xem đơn hàng của bạn.',don);show('<h2>Đơn hàng của bạn</h2>'+bang(['Mã đơn','Ngày','Số lượng','Thanh toán','Tổng'],load('don2',[]).filter(h=>h.mail==me.mail).map(h=>[h.ma,h.ngay,h.sl,h.tt,vnd(h.tien)]))+dong)}
+function don(){if(dangDemo)return lichSuDemo();if(!me)return dn('Đăng nhập để xem đơn hàng của bạn.',don);show('<h2>Đơn hàng của bạn</h2>'+bang(['Mã đơn','Ngày','Số lượng','Thanh toán','Tổng'],load('don2',[]).filter(h=>h.mail==me.mail).map(h=>[h.ma,h.ngay,h.sl,h.tt,vnd(h.tien)]))+dong)}
 /* ===== Tài khoản: đăng ký, đăng nhập, đăng xuất ===== */
 let me=load('me',null),sau=null;
 async function bam(m){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nep:'+m));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of 'nep:'+m)h=(h*33^c.charCodeAt(0))>>>0;return'x'+h}}
@@ -355,11 +360,87 @@ const u={mail,ten:o.ten.trim(),sdt:o.sdt,mk:await bam(o.mk)};save('users',[...us
 function login(u){me={mail:u.mail,ten:u.ten,sdt:u.sdt};save('me',me);tkBar();D().close();toast('Xin chào '+u.ten);if(sau){const f=sau;sau=null;f()}}
 function tk(){show(`<h2>Tài khoản của tôi</h2>${bang(['Thông tin','Chi tiết'],[['Họ và tên',esc(me.ten)],['Email',esc(me.mail)],['Điện thoại',esc(me.sdt)]])}<button onclick="don()">Đơn hàng của tôi</button><button class="o" onclick="ra()">Đăng xuất</button>${dong}`)}
 function ra(){me=null;save('me',null);tkBar();D().close();toast('Đã đăng xuất')}
-const muaHang=()=>me?dat():dn('Vui lòng đăng nhập hoặc tạo tài khoản để đặt hàng.',dat);
+
+function veThanhDemo(){
+  $('#demo-status').innerHTML=dangDemo?
+    '<button type="button" onclick="don()">Đơn mẫu</button><button type="button" onclick="thoatDemo()">Thoát dùng thử</button>':
+    '<a href="#demo">Dùng thử dự án <span aria-hidden="true">↗</span></a>';
+}
+function datTrangThaiDemo(active){
+  if(dangDemo!==active){
+    dangDemo=active;
+    try{sessionStorage.setItem(DEMO_SESSION,active?'1':'0')}catch{}
+    cart=load(khoaGio(),[]);
+    luu();
+    veThanhDemo();
+  }
+}
+function batDauDemo(){
+  datTrangThaiDemo(true);
+  location.hash='#sp17/2';
+}
+function thoatDemo(){
+  if(D().open)D().close();
+  datTrangThaiDemo(false);
+  if(location.hash==='#demo')route();
+  else location.hash='#demo';
+}
+function trangDemo(){
+  cur=0;
+  document.title='Dùng thử dự án | M STORE';
+  $('#app').innerHTML=`<section class="w demo-page" aria-labelledby="demo-title">
+    <div class="policy-crumb"><a href="#" onclick="veTrangChu();return false">Trang chủ</a><span aria-hidden="true">/</span><span>Dùng thử</span></div>
+    <div class="demo-intro">
+      <div class="demo-copy">
+        <p class="eyebrow">M STORE · Dự án frontend</p>
+        <h1 id="demo-title">Thử một đơn hàng</h1>
+        <p>Chọn màu và kích cỡ, thêm vào giỏ, rồi xác nhận đơn mẫu. Bạn có thể thử ngay mà không cần tài khoản hay thông tin cá nhân.</p>
+        <ol class="demo-steps"><li>Chọn size cho sneaker màu be.</li><li>Thêm vào giỏ, hoặc thử thêm cùng size ở màu đen.</li><li>Đặt đơn mẫu và xem lại trong lịch sử.</li></ol>
+        <div class="demo-actions"><button class="primary" onclick="batDauDemo()">${dangDemo?'Tiếp tục dùng thử':'Bắt đầu dùng thử'} <span aria-hidden="true">↗</span></button>
+        <a href="https://github.com/Manhduc18/Manhduc18.github.io#readme">Xem mã nguồn và README ↗</a></div>
+      </div>
+      <div class="demo-photo">${img('assets/lookbook-hang-ngay.jpg','Hai mẫu phối đồ nam của M STORE','',true)}</div>
+    </div>
+  </section>`;
+}
+function xemDatDemo(){
+  if(!cart.length)return gio();
+  show(`<h2>Xác nhận đơn mẫu</h2>
+    <p>Đơn này dùng dữ liệu giả lập và chỉ lưu trên trình duyệt.</p>
+    <dl class="demo-summary"><div><dt>Người nhận</dt><dd>Khách dùng thử</dd></div>
+    <div><dt>Thanh toán</dt><dd>Thu hộ khi nhận hàng (mô phỏng)</dd></div>
+    <div><dt>Số lượng</dt><dd>${dem()} sản phẩm</dd></div>
+    <div><dt>Tổng cộng</dt><dd><b>${vnd(tam()+ship())}</b></dd></div></dl>
+    <button type="button" onclick="xacNhanDemo()">Xác nhận đơn mẫu</button><button class="o" type="button" onclick="gio()">Quay lại giỏ</button>${dong}`);
+}
+function xacNhanDemo(){
+  if(!dangDemo||!cart.length)return gio();
+  const order={
+    ma:'DEMO-'+Date.now().toString(36).toUpperCase(),
+    ngay:new Date().toLocaleDateString('vi-VN'),
+    tong:tam()+ship(),
+    items:cart.map(({id,sz,mau,q})=>({ten:sp(id).ten,sz,mau,q}))
+  };
+  save(DEMO_ORDERS,[order,...load(DEMO_ORDERS,[])]);
+  cart=[];
+  luu();
+  show(`<h2>Đã tạo đơn mẫu</h2><p>Mã đơn <b>${order.ma}</b> · Tổng ${vnd(order.tong)}</p>
+    <p>Bạn có thể mở lại đơn này từ mục Đơn mẫu trên đầu trang.</p>
+    <button type="button" onclick="don()">Xem lịch sử đơn mẫu</button>${dong}`);
+}
+function lichSuDemo(){
+  const orders=load(DEMO_ORDERS,[]);
+  show(`<h2>Lịch sử đơn mẫu</h2>${orders.length?orders.map(order=>`<section class="demo-order">
+    <h3>${esc(order.ma)} <small>${esc(order.ngay)}</small></h3>
+    <ul>${order.items.map(item=>`<li>${esc(item.ten)} · size ${esc(item.sz)}${item.mau?' · '+esc(item.mau):''} × ${esc(item.q)}</li>`).join('')}</ul>
+    <p><b>${vnd(order.tong)}</b></p></section>`).join(''):'<p>Chưa có đơn mẫu. Chọn một sản phẩm và đặt thử để xem kết quả tại đây.</p>'}${dong}`);
+}
+const muaHang=()=>dangDemo?xemDatDemo():me?dat():dn('Vui lòng đăng nhập hoặc tạo tài khoản để đặt hàng.',dat);
 function route(){
   const hash=location.hash;
   if(hash==='#app')return;
   dongMenu();
+  if(hash==='#demo'){trangDemo();return scrollTo(0,0)}
   if(hash.startsWith('#bo-suu-tap/')){
     const look=LOOKS.find(item=>linkLook(item.key)===hash);
     if(look){trangPhoiDo(look);return scrollTo(0,0)}
@@ -418,5 +499,5 @@ if(/^(xin )?(chao|hello|hi\b|alo)/.test(t))return 'Chào bạn! Bạn đang tìm
 return 'Mình là trợ lý tự động, trả lời được về size, sản phẩm, giá, giao hàng, đổi trả và thanh toán. Bạn thử hỏi “áo polo dưới 350k” nhé.'}
 function hoiNhanh(q){noi(esc(q),1);setTimeout(()=>noi(traLoi(q)),300)}
 function hoi(ev){ev.preventDefault();const q=$('#cin').value.trim();if(q){$('#cin').value='';hoiNhanh(q)}}
-addEventListener('hashchange',route);ganMenu();luu();tkBar();route();
+addEventListener('hashchange',route);ganMenu();veThanhDemo();luu();tkBar();route();
 </script></body></html>
