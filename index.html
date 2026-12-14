@@ -29,7 +29,8 @@
 <dialog id="dlg" aria-label="Thông tin M STORE"></dialog>
 <button id="cbtn" aria-label="Tư vấn mua sắm" aria-expanded="false" aria-controls="chat" onclick="moChat()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4.2a8.5 8.5 0 1 1 15.6-4.3Z"/><path d="M8 11h8m-8 4h5"/></svg><span>Tư vấn</span></button>
 <div id="chat" hidden><h4>Trợ lý M STORE <button type="button" aria-label="Đóng tư vấn" onclick="moChat()">×</button></h4><div id="msgs" aria-live="polite"></div><div id="quick"></div><form onsubmit="hoi(event)"><input id="cin" placeholder="VD: cao 1m70 nặng 65kg" aria-label="Nhập câu hỏi" autocomplete="off"><button>Gửi</button></form></div>
-<script src="product-colors.js?v=1"></script>
+<script src="product-colors.js?v=2"></script>
+<script src="catalog-extra.js?v=1"></script>
 <script>
 const money=n=>Math.round(n).toLocaleString('vi-VN'),vnd=n=>money(n)+' ₫',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -79,7 +80,24 @@ const hangMoi=[
   {"id":21,"ten":"Thắt lưng da khóa bạc","loai":"Thắt lưng da","gia":349000,"ma":"BELT-001","mau":"Đen","mo":"Khóa chữ nhật màu bạc, thích hợp cho trang phục công sở.","dd":["Bản vừa, phù hợp đỉa quần âu."],"tp":[["Chất liệu","Da bò trơn, khóa hợp kim"],["Kiểu dáng","Bản 3,2 cm"],["Bảo quản","Lau bằng khăn mềm, cất nơi khô thoáng."]],"bienThe":["Đen","Nâu","Đỏ vang"], "sz":BELT},
   {"id":22,"ten":"Thắt lưng da nâu khóa đồng","loai":"Thắt lưng da","gia":379000,"ma":"BELT-002","mau":"Nâu","mo":"Tông nâu cognac và khóa chữ nhật.","dd":["Phù hợp quần jeans hoặc quần âu màu sáng."],"tp":[["Chất liệu","Da bò, khóa hợp kim màu đồng"],["Kiểu dáng","Bản 3,5 cm"],["Bảo quản","Lau bằng khăn mềm, cất nơi khô thoáng."]], "sz":BELT}
 ];
-SP.push(...hangMoi.map(p=>({...p,anh:[`assets/san-pham-${p.id}.jpg`],ban:0,ton:50,dg:[]})));
+const themVaoDanhMuc=p=>({...p,anh:[`assets/san-pham-${p.id}.jpg`],ban:0,ton:50,dg:[]});
+SP.push(...hangMoi.map(themVaoDanhMuc));
+const PHOM_CU={1:'Regular',2:'Regular',3:'Regular',4:'Slim',5:'Regular',6:'Straight',7:'Ôm',8:'Regular',9:'Oversize',10:'Regular',11:'Regular',12:'Regular',13:'Straight',14:'Slim'};
+SP.forEach(p=>{p.form=PHOM_CU[p.id]});
+const kichCoTheoNhom={top:A,jean:J,trouser:Q,shoe:EU,belt:BELT};
+const HUONG_DAN_CHAM_SOC={
+  top:'Giặt nhẹ với nước lạnh, phơi nơi thoáng mát. Lộn trái khi giặt áo có hình in hoặc hình thêu.',
+  jean:'Lộn trái khi giặt, ưu tiên giặt riêng ở lần đầu.',
+  trouser:'Giặt nhẹ, phơi thoáng và ủi ở nhiệt độ thấp.',
+  shoe:'Lau nhẹ bằng khăn hoặc bàn chải mềm, để khô tự nhiên.',
+  belt:'Lau bằng khăn mềm và giữ nơi khô ráo.'
+};
+for(const {co,material,feature,...item} of MAU_MOI){
+  const tp=[['Chất liệu',material]];
+  if(item.form)tp.push(['Phom dáng',item.form]);
+  tp.push(['Bảo quản',HUONG_DAN_CHAM_SOC[co]]);
+  SP.push(themVaoDanhMuc({...item,sz:kichCoTheoNhom[co],dd:[feature],tp}));
+}
 const sp=id=>SP.find(p=>p.id==id);
 const DEMO_SESSION='mstore-preview-active',DEMO_CART='mstore-preview-cart',DEMO_ORDERS='mstore-preview-orders';
 let dangDemo=false;
@@ -112,13 +130,20 @@ const veAnhMau=()=>document.querySelectorAll('img[data-product]:not([data-color=
 const the=p=>{const i=khopBienThe(p,F.mau),url=linkSP(p.id,i);return `<article class="card">
   <div class="card-media"><a href="${url}" aria-label="Xem ${p.ten}">${anhSP(p,i)}</a>
   ${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}<button class="favorite" type="button" aria-label="${inFavorites(p.id)?'Bỏ lưu sản phẩm':'Lưu sản phẩm'}" aria-pressed="${inFavorites(p.id)}" onclick="toggleFavorite(this,${p.id})"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 4-8.8 9.3-8.8 9.3S3.2 12.8 3.2 8.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8.8 1.8Z"/></svg></button></div>
-  <p class="card-category">${p.loai} ${p.dg.length?`<span>★ ${dtb(p).toFixed(1)}</span>`:`<span>Mẫu mới</span>`}</p>
+  <p class="card-category">${p.loai}${p.form?' · '+p.form:''} ${p.dg.length?`<span>★ ${dtb(p).toFixed(1)}</span>`:`<span>Mẫu mới</span>`}</p>
   <h3><a href="${url}">${p.ten}</a></h3><p class="gia">${gia(p)}</p>
   ${p.bienThe?`<div class="color-links" aria-label="Màu của ${p.ten}">${p.bienThe.map((mau,j)=>`<a href="${linkSP(p.id,j)}" aria-label="${p.ten}, màu ${mau}" title="${mau}">${tronMau(mau)}</a>`).join('')}</div>`:''}
 </article>`};
 const MAU={2:['Xanh','Xám'],3:['Trắng'],4:['Trắng'],5:['Trắng'],6:['Xanh']};
 const HEX={'Trắng':'#fff','Đen':'#222','Xám':'#8a9099','Xanh':'#2f5d9e','Xanh navy':'#252e46','Xanh ô liu':'#62674c','Be':'#d8c1a2','Nâu':'#73472c','Đỏ vang':'#702d42'};
-const F={sz:[],mau:[],min:'',max:'',sl:''};
+const F={sz:[],mau:[],form:[],min:'',max:'',sl:''};
+const PHOM=['Ôm','Slim','Regular','Straight','Relaxed','Oversize'];
+const TU_KHOA_PHOM={'Ôm':'form fit fitted dáng ôm body','Slim':'slim fit ống thuôn','Regular':'regular fit dáng vừa','Straight':'straight fit ống đứng','Relaxed':'relaxed fit dáng rộng','Oversize':'oversized vai rơi dáng rộng'};
+function khopTuKhoa(p,terms){
+  const fields=[p.ten,p.ma,p.loai,p.mo,p.form,TU_KHOA_PHOM[p.form],...dsMau(p),p.loai==='Quần âu'?'quần tây':''];
+  const haystack=bo(fields.filter(Boolean).join(' '));
+  return terms.every(term=>haystack.includes(term));
+}
 const dsMau=p=>p.bienThe||MAU[p.id]||[p.mau];
 const tronMau=m=>`<span class="dot" style="background:${HEX[m]}" aria-hidden="true"></span>`;
 const gia=p=>`<b>${vnd(p.gia)}</b>${p.cu?`<s>${vnd(p.cu)}</s>`:''}`;
@@ -152,7 +177,7 @@ function khoiPhoiDo(){
   </section>
   <section class="w featured" aria-labelledby="featured-heading">
     <div class="section-heading"><h2 id="featured-heading">Sản phẩm nổi bật</h2><a href="#ds" onclick="xem('Tất cả');return false">Xem danh mục ↗</a></div>
-    <div class="grid">${[1,13,17,21].map(id=>the(sp(id))).join('')}</div>
+    <div class="grid">${[25,26,29,40].map(id=>the(sp(id))).join('')}</div>
   </section>
   <section class="w story" aria-labelledby="story-heading"><div class="story-panel">
      <a class="story-photo" href="${linkLook(XEM_PHOI_DO.key)}" aria-label="Xem bộ sưu tập ${XEM_PHOI_DO.title}">${anhLook(XEM_PHOI_DO)}</a>
@@ -187,6 +212,7 @@ ${khoiPhoiDo()}
 <section class="w browse" aria-labelledby="categories"><div class="section-heading"><h2 id="categories">Mua theo danh mục</h2><a href="#ds" onclick="xem('Tất cả');return false">Xem tất cả ↗</a></div><div class="cats">${[['Áo ba lỗ',7],['Áo khoác & áo len',9],['Quần âu',13],['Giày da',15],['Sneaker',17],['Giày thể thao',19],['Thắt lưng da',21],['Áo sơ mi',12]].map(([c,id])=>`<a href="#ds" onclick="xem('${c}');return false">${img(sp(id).anh[0],c)}<span>${c}<span aria-hidden="true">↗</span></span></a>`).join('')}</div></section>
 <section class="w catalog" id="ds" aria-labelledby="catalog-title"><div class="section-heading"><h2 id="catalog-title">Sản phẩm</h2><span id="kq" aria-live="polite"></span></div><div class="shop"><details class="filters" open><summary>Bộ lọc</summary><div class="filter-body">
 <details class="size-filters"><summary>Kích cỡ</summary>${nhomSize(A,'Áo',chip)}${nhomSize(Q,'Quần',chip)}${nhomSize(EU,'Giày (EU)',chip)}${nhomSize(BELT,'Thắt lưng',chip)}</details>
+<h3>Phom dáng</h3>${PHOM.map(form=>chip('form',form)).join('')}
 <h3>Màu sắc</h3>${Object.keys(HEX).map(m=>chip('mau',m,`${tronMau(m)}${m}`)).join('')}
 <h3>Khoảng giá (₫)</h3><div class="range">${so('min','Từ')}${so('max','Đến')}</div>
 <h3>Số lượng cần mua</h3>${so('sl','VD: 80')}
@@ -195,19 +221,19 @@ ${khoiPhoiDo()}
 ${['Tất cả','Đã lưu'].map(c=>`<option ${c===loai?'selected':''}>${c}</option>`).join('')}
 ${Object.entries(DM).map(([group,items])=>`<optgroup label="${group}">${[...(items.length>1?[group]:[]),...items].map(c=>`<option ${c===loai?'selected':''}>${c}</option>`).join('')}</optgroup>`).join('')}
 </select><input id="q" type="search" aria-label="Tìm theo tên hoặc mã sản phẩm" placeholder="Tìm theo tên hoặc mã" value="${esc(tu)}" oninput="tu=this.value;ve()">
-<select aria-label="Sắp xếp" onchange="xep=+this.value;ve()"><option value="0">Sắp xếp mặc định</option><option value="1" ${xep==1?'selected':''}>Giá tăng dần</option><option value="-1" ${xep==-1?'selected':''}>Giá giảm dần</option><option value="2" ${xep==2?'selected':''}>Bán chạy</option></select></div>
+<select aria-label="Sắp xếp" onchange="xep=+this.value;ve()"><option value="0">Sắp xếp mặc định</option><option value="1" ${xep==1?'selected':''}>Giá tăng dần</option><option value="-1" ${xep==-1?'selected':''}>Giá giảm dần</option><option value="2" ${xep==2?'selected':''}>Bán chạy</option><option value="3" ${xep==3?'selected':''}>Mới nhất</option></select></div>
 <div class="grid" id="luoi"></div></section></div></section>`;if(matchMedia("(max-width: 740px)").matches)$(".filters").open=false;ve()}
-function ve(){const k=bo(tu.trim()),a=SP.filter(p=>(loai==='Đã lưu'?inFavorites(p.id):loai==='Tất cả'||trongLoai(p,loai))&&bo([p.ten,p.ma,p.loai,...dsMau(p),p.loai==='Quần âu'?'quần tây':''].join(' ')).includes(k)&&(!F.sz.length||p.sz.some(x=>F.sz.includes(x)))&&(!F.mau.length||dsMau(p).some(m=>F.mau.some(chon=>mauKhop(m,chon))))&&(!F.min||p.gia>=+F.min)&&(!F.max||p.gia<=+F.max)&&(!F.sl||p.ton>=+F.sl));
-if(xep)a.sort((x,y)=>xep===2?y.ban-x.ban:(x.gia-y.gia)*xep);$('#luoi').innerHTML=a.map(the).join('')||(loai==='Đã lưu'&&!favorites.length?'<p class="empty">Chưa có sản phẩm đã lưu. Bấm biểu tượng trái tim trên sản phẩm để lưu.</p>':'<p class="empty">Không tìm thấy sản phẩm. Hãy thử từ khóa khác hoặc xóa bộ lọc.</p>');$('#kq').textContent=a.length+' sản phẩm';$('#catalog-title').textContent=loai==='Tất cả'?'Sản phẩm':loai;veAnhMau()}
+function ve(){const terms=bo(tu.trim()).split(/\s+/).filter(Boolean),a=SP.filter(p=>(loai==='Đã lưu'?inFavorites(p.id):loai==='Tất cả'||trongLoai(p,loai))&&khopTuKhoa(p,terms)&&(!F.form.length||F.form.includes(p.form))&&(!F.sz.length||p.sz.some(x=>F.sz.includes(x)))&&(!F.mau.length||dsMau(p).some(m=>F.mau.some(chon=>mauKhop(m,chon))))&&(!F.min||p.gia>=+F.min)&&(!F.max||p.gia<=+F.max)&&(!F.sl||p.ton>=+F.sl));
+if(xep===3)a.sort((x,y)=>y.id-x.id);else if(xep)a.sort((x,y)=>xep===2?y.ban-x.ban:(x.gia-y.gia)*xep);$('#luoi').innerHTML=a.map(the).join('')||(loai==='Đã lưu'&&!favorites.length?'<p class="empty">Chưa có sản phẩm đã lưu. Bấm biểu tượng trái tim trên sản phẩm để lưu.</p>':'<p class="empty">Không tìm thấy sản phẩm. Hãy thử từ khóa khác hoặc xóa bộ lọc.</p>');$('#kq').textContent=a.length+' sản phẩm';$('#catalog-title').textContent=loai==='Tất cả'?'Sản phẩm':loai;veAnhMau()}
 function tog(b,k,v){const i=F[k].indexOf(v);i<0?F[k].push(v):F[k].splice(i,1);b.classList.toggle('sel',i<0);ve()}
 function chon(c){loai=c;ve()}
-function xoaLoc(){F.sz=[];F.mau=[];F.min=F.max=F.sl='';loai='Tất cả';tu='';xep=0;home();$('#ds').scrollIntoView()}
-function xem(c){F.sz=[];F.mau=[];F.min=F.max=F.sl='';tu='';loai=c;if(location.hash)history.pushState(null,'',location.pathname+location.search);home();$('#ds').scrollIntoView()}
+function xoaLoc(){F.sz=[];F.mau=[];F.form=[];F.min=F.max=F.sl='';loai='Tất cả';tu='';xep=0;home();$('#ds').scrollIntoView()}
+function xem(c){F.sz=[];F.mau=[];F.form=[];F.min=F.max=F.sl='';tu='';loai=c;if(location.hash)history.pushState(null,'',location.pathname+location.search);home();$('#ds').scrollIntoView()}
 
 const MENU=[
   {ten:'Áo Thu Đông',loai:['Áo khoác & áo len','Áo sơ mi'],sanPham:[9,10,11]},
-  {ten:'Áo Xuân Hè',loai:['Áo polo','Áo thun','Áo ba lỗ','Áo sơ mi'],sanPham:[7,1,12]},
-  {ten:'Quần',loai:DM['Quần'],sanPham:[13,14,6],tatCa:'Quần'},
+  {ten:'Áo Xuân Hè',loai:['Áo polo','Áo thun','Áo ba lỗ','Áo sơ mi'],sanPham:[25,26,36]},
+  {ten:'Quần',loai:DM['Quần'],sanPham:[6,27,29],tatCa:'Quần'},
   {ten:'Giày',loai:DM['Giày'],sanPham:[15,17,19],tatCa:'Giày'},
   {ten:'Phụ kiện',loai:DM['Phụ kiện'],sanPham:[21,22]},
   {ten:'Thông tin',loai:[],sanPham:[]}
@@ -277,7 +303,7 @@ function ganMenu(){
 }
 function veTrangChu(){
   dongMenu();
-  F.sz=[];F.mau=[];F.min=F.max=F.sl='';tu='';xep=0;loai='Tất cả';
+  F.sz=[];F.mau=[];F.form=[];F.min=F.max=F.sl='';tu='';xep=0;loai='Tất cả';
   $('#header-q').value='';
   if(location.hash)history.pushState(null,'',location.pathname+location.search);
   home();
@@ -321,7 +347,7 @@ const p=sp(id),mau=p.bienThe?.[mauChon];
 cur=id;
 document.title=p.ten+' | M STORE';
 const T={mo:`<p>${p.mo}</p><ul>${p.dd.map(x=>`<li>${x}</li>`).join('')}</ul>`,tp:bang(['Thông số','Chi tiết'],p.mau?[...p.tp.filter(([label])=>label!=='Màu sắc'),['Màu sắc',`<span data-current-color>${esc(mau||p.mau)}</span>`]]:p.tp),size:bangSize(p)+'<p><small>Bảng size mẫu, chỉ mang tính tham khảo. Nếu số đo nằm giữa hai size, nên chọn size lớn hơn.</small></p>',cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>',dg:(p.dg.length?p.dg.map(r=>`<p><b>${esc(r[0])}</b> <span class="st">${sao(r[1])}</span><br>${esc(r[2])}</p>`).join('')+'<p><small>Đánh giá mẫu.</small></p>':'<p>Chưa có đánh giá mẫu.</p>')}[tab];
-$('#app').innerHTML=`<div class="w"><p><a href="#" onclick="veTrangChu();return false">Trang chủ</a> / ${p.loai} / ${p.ten}</p><div class="ct"><div>${anhSP(p,mauChon,'product-main-photo',true)}</div><div><h1 style="margin:0">${p.ten}</h1><p>Mã: ${p.ma}${p.dg.length?` · <span class="st">${sao(dtb(p))}</span> ${dtb(p).toFixed(1)} (${p.dg.length} đánh giá)`:''}${p.ban?` · Đã bán ${money(p.ban)}`:''}</p><p class="gia product-price">${gia(p)}${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}</p><p>${p.mo}</p>
+$('#app').innerHTML=`<div class="w"><p><a href="#" onclick="veTrangChu();return false">Trang chủ</a> / ${p.loai} / ${p.ten}</p><div class="ct"><div>${anhSP(p,mauChon,'product-main-photo',true)}</div><div><h1 style="margin:0">${p.ten}</h1><p>Mã: ${p.ma}${p.form?' · Phom '+p.form:''}${p.dg.length?` · <span class="st">${sao(dtb(p))}</span> ${dtb(p).toFixed(1)} (${p.dg.length} đánh giá)`:''}${p.ban?` · Đã bán ${money(p.ban)}`:''}</p><p class="gia product-price">${gia(p)}${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}</p><p>${p.mo}</p>
 ${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map((label,j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" data-color-option="${j}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<p class="product-size"><b>Kích cỡ</b> ${sz?'':'<small class="err">(chưa chọn)</small>'}<br>${p.sz.map(s=>`<button class="o ${s==sz?'sel':''}" aria-pressed="${s===sz}" onclick="sz='${s}';ct(${id});$('.product-size [aria-pressed=true]')?.focus()">${s}</button>`).join('')} <a href="#" onclick="tab='size';ct(${id});$('.tabs .on').focus();return false">Hướng dẫn chọn size</a></p><p><b>Số lượng</b><br><button class="o" aria-label="Giảm số lượng" data-step="down" onclick="qty=Math.max(1,qty-1);ct(${id});$('[data-step=down]')?.focus()">−</button> ${qty} <button class="o" aria-label="Tăng số lượng" data-step="up" onclick="qty=Math.min(${p.ton},qty+1);ct(${id});$('[data-step=up]')?.focus()">+</button> <small>Còn ${p.ton} sản phẩm</small></p><p><button onclick="them(${id})">Thêm vào giỏ</button><button class="o" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>
 <div class="tabs">${[['mo','Mô tả'],['tp','Thông số'],['size','Bảng size'],['cs','Giao hàng và đổi trả'],['dg','Đánh giá ('+p.dg.length+')']].map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';ct(${id})">${l}</button>`).join('')}</div><div style="padding:16px 0">${T}</div><h2>Sản phẩm liên quan</h2><div class="grid">${SP.filter(x=>x.id!=id).sort((a,b)=>(b.loai==p.loai)-(a.loai==p.loai)).slice(0,4).map(the).join('')}</div></div>`;veAnhMau()}
 function doiMau(id,i){
@@ -460,7 +486,7 @@ function route(){
   }
   if(hash.startsWith('#tim/')){
     const query=docAnToan(hash.slice(5)).slice(0,100);
-    F.sz=[];F.mau=[];F.min=F.max=F.sl='';loai='Tất cả';tu=query;
+    F.sz=[];F.mau=[];F.form=[];F.min=F.max=F.sl='';loai='Tất cả';tu=query;
     home();
     $('#header-q').value=query;
     return $('#ds').scrollIntoView();
@@ -468,7 +494,7 @@ function route(){
   if(hash.startsWith('#danh-muc/')){
     const c=docAnToan(hash.slice(10));
     if(Object.hasOwn(DM,c)||SP.some(p=>p.loai===c)){
-      F.sz=[];F.mau=[];F.min=F.max=F.sl='';tu='';loai=c;
+      F.sz=[];F.mau=[];F.form=[];F.min=F.max=F.sl='';tu='';loai=c;
       home();
       return $('#ds').scrollIntoView();
     }

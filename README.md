@@ -17,8 +17,8 @@ Chế độ dùng thử sử dụng giỏ và lịch sử đơn riêng. Người
 
 ## Những gì có thể khám phá
 
-- 22 sản phẩm và bốn bộ sưu tập phối đồ. Các sản phẩm có tùy chọn màu dùng chung một ảnh gốc để giữ phom dáng, góc chụp và nền ảnh.
-- Menu danh mục có ảnh, tìm kiếm theo tên hoặc mã, lọc theo danh mục, màu, kích cỡ và giá.
+- 46 sản phẩm và bốn bộ sưu tập phối đồ. Các sản phẩm có tùy chọn màu dùng chung một ảnh gốc để giữ phom dáng, góc chụp và nền ảnh.
+- Menu danh mục có ảnh, tìm kiếm theo tên hoặc mã, lọc theo danh mục, phom dáng, màu, kích cỡ và giá.
 - Trang chi tiết có bảng size theo nhóm hàng, sản phẩm liên quan và giỏ hàng lưu riêng từng tổ hợp màu và size.
 - Giao diện thích ứng cho máy tính và điện thoại. Các trang giao hàng, đổi trả và trợ lý trả lời theo từ khóa đều dùng dữ liệu mẫu.
 

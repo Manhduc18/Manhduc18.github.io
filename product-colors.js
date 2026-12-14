@@ -8,7 +8,9 @@ const AnhMau = (() => {
       'M 20,289 C 26,275 45,258 64,242 C 88,217 116,185 147,156 C 171,133 196,134 211,148 C 232,146 246,134 260,122 C 271,112 286,111 294,122 C 305,140 305,156 308,172 L 281,192 163,276 113,298 C 77,308 38,305 20,292 Z',
       'M 103,332 C 118,309 147,282 169,258 C 189,236 222,197 252,176 C 270,166 288,169 303,171 C 317,166 326,161 336,153 C 349,142 362,143 370,155 C 384,173 389,204 390,226 L 392,241 C 343,272 308,284 268,314 C 225,347 155,357 113,345 C 107,343 102,337 103,332 Z'
     ].join(' '), colors: [[48,46,44],[194,169,140]] },
-    21: { reference: 40, contrast: 1.0, cutoff: 176, mask: 'M 87,266 98,202 119,199 C 133,153 170,85 218,82 C 292,76 320,90 344,127 C 388,183 373,292 329,338 C 298,373 245,374 203,279 L 186,284 174,274 138,279 Z', colors: [[119,74,51],[107,47,61]] }
+    21: { reference: 40, contrast: 1.0, cutoff: 176, mask: 'M 87,266 98,202 119,199 C 133,153 170,85 218,82 C 292,76 320,90 344,127 C 388,183 373,292 329,338 C 298,373 245,374 203,279 L 186,284 174,274 138,279 Z', colors: [[119,74,51],[107,47,61]] },
+    23: { reference: 44, contrast: 1.3, cutoff: 140, colors: [[47,64,104],[115,113,109],[108,49,67]] },
+    24: { reference: 48, contrast: 1.3, cutoff: 147, colors: [[85,95,60],[113,76,56],[185,159,127]] }
   };
   const cache = new Map();
   const pending = new Map();
@@ -25,7 +27,8 @@ const AnhMau = (() => {
     const context = canvas.getContext('2d', { willReadFrequently: true });
 
     context.fillStyle = '#fff';
-    context.fill(new Path2D(mask));
+    if (mask) context.fill(new Path2D(mask));
+    else context.fillRect(0, 0, width, height);
     const silhouette = context.getImageData(0, 0, width, height).data;
     context.clearRect(0, 0, width, height);
     context.drawImage(photo, 0, 0);
