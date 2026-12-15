@@ -10,7 +10,8 @@ const AnhMau = (() => {
     ].join(' '), colors: [[48,46,44],[194,169,140]] },
     21: { reference: 40, contrast: 1.0, cutoff: 176, mask: 'M 87,266 98,202 119,199 C 133,153 170,85 218,82 C 292,76 320,90 344,127 C 388,183 373,292 329,338 C 298,373 245,374 203,279 L 186,284 174,274 138,279 Z', colors: [[119,74,51],[107,47,61]] },
     23: { reference: 44, contrast: 1.3, cutoff: 140, colors: [[47,64,104],[115,113,109],[108,49,67]] },
-    24: { reference: 48, contrast: 1.3, cutoff: 147, colors: [[85,95,60],[113,76,56],[185,159,127]] }
+    24: { reference: 48, contrast: 1.3, cutoff: 147, colors: [[85,95,60],[113,76,56],[185,159,127]] },
+    47: { reference: 59, contrast: 1.1, cutoff: 143, colors: [[46,61,98],[114,50,66]] }
   };
   const cache = new Map();
   const pending = new Map();

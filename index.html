@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="store.css?v=gioi-thieu"></head><body>
+<link rel="stylesheet" href="store.css?v=hang-va-size"></head><body>
 <a class="skip" href="#app">Đến nội dung</a>
 <div class="notice" id="demo-status" hidden></div>
 <header class="site-header"><div class="header-inner">
@@ -42,12 +42,13 @@
 </dialog>
 <button id="cbtn" aria-label="Tư vấn mua sắm" aria-expanded="false" aria-controls="chat" onclick="moChat()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-4.2a8.5 8.5 0 1 1 15.6-4.3Z"/><path d="M8 11h8m-8 4h5"/></svg><span>Tư vấn</span></button>
 <div id="chat" hidden><h4>Trợ lý M STORE <button type="button" aria-label="Đóng tư vấn" onclick="moChat()">×</button></h4><div id="msgs" aria-live="polite"></div><div id="quick"></div><form onsubmit="hoi(event)"><input id="cin" placeholder="VD: cao 1m70 nặng 65kg" aria-label="Nhập câu hỏi" autocomplete="off"><button>Gửi</button></form></div>
-<script src="product-colors.js?v=2"></script>
+<script src="product-colors.js?v=3"></script>
 <script src="product-zoom.js?v=1"></script>
-<script src="catalog-extra.js?v=1"></script>
+<script src="catalog-extra.js?v=2"></script>
+<script src="product-details.js?v=1"></script>
 <script>
 const money=n=>Math.round(n).toLocaleString('vi-VN'),vnd=n=>money(n)+' ₫',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const NOIMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750"><rect width="100%" height="100%" fill="#eee"/><text x="50%" y="50%" text-anchor="middle" fill="#888" font-family="sans-serif" font-size="22">Chưa tải được ảnh</text></svg>');
 const img=(a,alt,c='',urgent=false,attrs='')=>`<img class="${c}" ${attrs} src="${a}" alt="${esc(alt)}" ${urgent?'fetchpriority="high"':'loading="lazy"'} decoding="async" onerror="this.onerror=null;this.src=NOIMG">`;
 const TP=(cl,f,m,g='Giặt máy dưới 30°C, lộn trái khi giặt, không dùng chất tẩy mạnh, ủi mặt trái vải')=>[['Chất liệu',cl],['Form dáng',f],['Màu sắc',m],['Xuất xứ','Việt Nam'],['Bảo quản',g]];
@@ -165,7 +166,7 @@ const linkSP=(id,i)=>`#sp${id}${i?`/${i}`:''}`;
 const mauKhop=(m,chon)=>m===chon||(chon==='Xanh'&&m.startsWith('Xanh '));
 const khopBienThe=(p,mauList)=>Math.max(0,p.bienThe?.findIndex(mau=>mauList.some(chon=>mauKhop(mau,chon)))??0);
 const nhomSize=(sizes,title,chip)=>`<div class="size-group"><small>${title}</small><div>${sizes.map(s=>chip('sz',s)).join('')}</div></div>`;
-const bangDo=key=>bang(['Size',BANG_DO[key].cot],BANG_DO[key].dong);
+const bangDo=key=>bang([key==='giay'?'Size châu Âu (EU)':'Size',BANG_DO[key].cot],BANG_DO[key].dong);
 function bangSize(p){
   if(p.sz===Q)return bangDo('quan');
   if(p.sz===EU)return bangDo('giay');
@@ -191,7 +192,7 @@ function khoiPhoiDo(){
   </section>
   <section class="w featured" aria-labelledby="featured-heading">
     <div class="section-heading"><h2 id="featured-heading">Sản phẩm nổi bật</h2><a href="#ds" onclick="xem('Tất cả');return false">Xem danh mục ↗</a></div>
-    <div class="grid">${[25,26,29,40].map(id=>the(sp(id))).join('')}</div>
+    <div class="grid">${[47,48,49,53].map(id=>the(sp(id))).join('')}</div>
   </section>
   <section class="w story" aria-labelledby="story-heading"><div class="story-panel">
      <a class="story-photo" href="${linkLook(XEM_PHOI_DO.key)}" aria-label="Xem bộ sưu tập ${XEM_PHOI_DO.title}">${anhLook(XEM_PHOI_DO)}</a>
@@ -237,7 +238,7 @@ ${Object.entries(DM).map(([group,items])=>`<optgroup label="${group}">${[...(ite
 </select><input id="q" type="search" aria-label="Tìm theo tên hoặc mã sản phẩm" placeholder="Tìm theo tên hoặc mã" value="${esc(tu)}" oninput="tu=this.value;ve()">
 <select aria-label="Sắp xếp" onchange="xep=+this.value;ve()"><option value="0">Sắp xếp mặc định</option><option value="1" ${xep==1?'selected':''}>Giá tăng dần</option><option value="-1" ${xep==-1?'selected':''}>Giá giảm dần</option><option value="3" ${xep==3?'selected':''}>Mới nhất</option></select></div>
 <div class="grid" id="luoi"></div></section></div></section>`;if(matchMedia("(max-width: 740px)").matches)$(".filters").open=false;ve()}
-function ve(){const terms=bo(tu.trim()).split(/\s+/).filter(Boolean),a=SP.filter(p=>(loai==='Đã lưu'?inFavorites(p.id):loai==='Tất cả'||trongLoai(p,loai))&&khopTuKhoa(p,terms)&&(!F.form.length||F.form.includes(p.form))&&(!F.sz.length||p.sz.some(x=>F.sz.includes(x)))&&(!F.mau.length||dsMau(p).some(m=>F.mau.some(chon=>mauKhop(m,chon))))&&(!F.min||p.gia>=+F.min)&&(!F.max||p.gia<=+F.max)&&(!F.sl||p.ton>=+F.sl));
+function ve(){const terms=bo(tu.trim()).split(/\s+/).filter(Boolean),a=SP.filter(p=>(loai==='Đã lưu'?inFavorites(p.id):loai==='Tất cả'||trongLoai(p,loai))&&khopTuKhoa(p,terms)&&(!F.form.length||F.form.includes(p.form))&&(!F.sz.length||p.sz.some(x=>F.sz.includes(x)))&&(!F.mau.length||dsMau(p).some(m=>F.mau.some(chon=>mauKhop(m,chon))))&&(!F.min||p.gia>=+F.min)&&(!F.max||p.gia<=+F.max)&&(!F.sl||coDuHang(p,+F.sl)));
 if(xep===3)a.sort((x,y)=>y.id-x.id);else if(xep)a.sort((x,y)=>(x.gia-y.gia)*xep);$('#luoi').innerHTML=a.map(the).join('')||(loai==='Đã lưu'&&!favorites.length?'<p class="empty">Chưa có sản phẩm đã lưu. Bấm biểu tượng trái tim trên sản phẩm để lưu.</p>':'<p class="empty">Không tìm thấy sản phẩm. Hãy thử từ khóa khác hoặc xóa bộ lọc.</p>');$('#kq').textContent=a.length+' sản phẩm';$('#catalog-title').textContent=loai==='Tất cả'?'Sản phẩm':loai;veAnhMau()}
 function tog(b,k,v){const i=F[k].indexOf(v);i<0?F[k].push(v):F[k].splice(i,1);b.classList.toggle('sel',i<0);ve()}
 function chon(c){loai=c;ve()}
@@ -355,14 +356,97 @@ function chinhSach(doiTra){
 function troGiup(topic){
   show('<h2>Hướng dẫn chọn size</h2><h3>Áo</h3>'+bang(['Size','Chiều cao','Cân nặng'],BS.top)+'<h3>Quần jeans</h3>'+bang(['Size','Chiều cao','Cân nặng'],BS.jean)+'<h3>Quần âu</h3>'+bangDo('quan')+'<h3>Giày (EU)</h3>'+bangDo('giay')+'<h3>Thắt lưng</h3>'+bangDo('lung')+'<p>'+dong+'</p>');
 }
+
+const nhanSize=(p,s)=>p.sz===EU?'EU '+s:s;
+const cungBienThe=(line,p,s,mau)=>line.id===p.id&&line.sz===s&&line.mau===mau;
+const donHangKho=()=>load(dangDemo?DEMO_ORDERS:'don2',[]);
+function tonTheoSize(p,s,mau,orders=donHangKho()){
+  const bought=orders.reduce((total,order)=>total+(order.items||[]).reduce((n,line)=>n+(cungBienThe(line,p,s,mau)?line.q:0),0),0);
+  return Math.max(0,ChiTietSP.initialStock(p,s,mau)-bought);
+}
+const trongGio=(p,s,mau)=>cart.reduce((total,line)=>total+(cungBienThe(line,p,s,mau)?line.q:0),0);
+const conThem=(p,s,mau,orders)=>Math.max(0,tonTheoSize(p,s,mau,orders)-trongGio(p,s,mau));
+function coDuHang(p,quantity){
+  const orders=donHangKho();
+  return p.sz.some(size=>(!F.sz.length||F.sz.includes(size))&&(p.bienThe||[undefined]).some(color=>{
+    const colors=color?[color]:dsMau(p);
+    const match=!F.mau.length||colors.some(value=>F.mau.some(chosen=>mauKhop(value,chosen)));
+    return match&&conThem(p,size,color,orders)>=quantity;
+  }));
+}
+function gioVuotTon(){
+  const orders=donHangKho();
+  return cart.some(({id,sz,mau})=>trongGio(sp(id),sz,mau)>tonTheoSize(sp(id),sz,mau,orders));
+}
+function capNhatLuaChon(p){
+  const group=$('[data-size-options]');
+  if(!group)return;
+  const mau=p.bienThe?.[mauChon],orders=donHangKho();
+  group.innerHTML=p.sz.map(s=>{
+    const con=tonTheoSize(p,s,mau,orders);
+    const label=con?'Còn '+con:'Hết hàng';
+    const name=nhanSize(p,s);
+    return `<button type="button" class="o size-option ${s===sz?'sel':''}" aria-pressed="${s===sz}" aria-label="${name}, ${label}" ${con?'':'disabled'} onclick="chonSize(${p.id},'${s}')"><span>${name}</span><small>${label}</small></button>`;
+  }).join('');
+  const stock=sz?tonTheoSize(p,sz,mau,orders):0;
+  const inCart=sz?trongGio(p,sz,mau):0;
+  const max=Math.max(0,stock-inCart);
+  qty=Math.min(qty,Math.max(1,max));
+  $('[data-quantity]').textContent=qty;
+  $('[data-step=down]').disabled=qty<=1;
+  $('[data-step=up]').disabled=!sz||qty>=max;
+  document.querySelectorAll('[data-buy]').forEach(button=>{button.disabled=Boolean(sz)&&!max});
+  const status=$('[data-stock-status]');
+  status.classList.toggle('err',Boolean(sz)&&!stock);
+  status.textContent=!sz?'Chọn size để xem số lượng còn lại.':
+    !stock?nhanSize(p,sz)+' đã hết hàng ở lựa chọn này.':
+    nhanSize(p,sz)+' còn '+stock+' sản phẩm'+(inCart?' · '+inCart+' trong giỏ':'')+'.';
+}
+function chonSize(id,size){
+  sz=size;
+  qty=1;
+  capNhatLuaChon(sp(id));
+  $('.size-option[aria-pressed=true]')?.focus();
+}
+function doiSoLuong(id,delta){
+  qty=Math.max(1,qty+delta);
+  capNhatLuaChon(sp(id));
+}
+function moTab(id,name){
+  tab=name;
+  ct(id);
+  $('.tabs .on')?.focus();
+}
+function moTaChiTiet(p){
+  const material=p.tp.find(([label])=>label==='Chất liệu')?.[1];
+  const fit=ChiTietSP.fitNotes[p.form];
+  return `<div class="detail-description"><section><h3>Đặc điểm</h3>
+    <p>${esc(p.mo)}</p><ul>${p.dd.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    ${material?`<p><strong>Chất liệu</strong> · ${esc(material)}</p>`:''}</section>
+    <section><h3>Chọn phom và phối đồ</h3>${fit?`<p>${esc(fit)}</p>`:''}
+    <p>${esc(ChiTietSP.styleByType[p.loai]||'')}</p>
+    <button class="o" type="button" onclick="moTab(${p.id},'care')">Hướng dẫn bảo quản ↗</button></section></div>`;
+}
+function baoQuan(p,mau){
+  const rows=ChiTietSP.care(p,mau);
+  return `<div data-care-body><h3>Chăm sóc sản phẩm</h3>
+    <dl class="care-list">${rows.map(([label,desc])=>`<div><dt>${esc(label)}</dt><dd>${esc(desc)}</dd></div>`).join('')}</dl>
+    <p><small>Ưu tiên hướng dẫn trên nhãn của sản phẩm khi có khác biệt.</small></p></div>`;
+}
 function ct(id){
 const p=sp(id),mau=p.bienThe?.[mauChon];
 cur=id;
 document.title=p.ten+' | M STORE';
-const T={mo:`<p>${p.mo}</p><ul>${p.dd.map(x=>`<li>${x}</li>`).join('')}</ul>`,tp:bang(['Thông số','Chi tiết'],p.mau?[...p.tp.filter(([label])=>label!=='Màu sắc'),['Màu sắc',`<span data-current-color>${esc(mau||p.mau)}</span>`]]:p.tp),size:bangSize(p)+'<p><small>Nếu số đo nằm giữa hai size, hãy cân nhắc chọn size lớn hơn.</small></p>',cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>'}[tab];
+const T={mo:moTaChiTiet(p),care:baoQuan(p,mau),tp:bang(['Thông số','Chi tiết'],p.mau?[...p.tp.filter(([label])=>label!=='Màu sắc'&&label!=='Bảo quản'),['Màu sắc',`<span data-current-color>${esc(mau||p.mau)}</span>`]]:p.tp.filter(([label])=>label!=='Bảo quản')),size:bangSize(p)+(p.sz===EU?'<p><small>Đo từ gót đến ngón chân dài nhất khi mang loại tất bạn thường dùng. Số đo theo bảng chỉ để tham khảo.</small></p>':'<p><small>Nếu số đo nằm giữa hai size, hãy cân nhắc chọn size lớn hơn.</small></p>'),cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>'}[tab];
 $('#app').innerHTML=`<div class="w"><p><a href="#" onclick="veTrangChu();return false">Trang chủ</a> / ${p.loai} / ${p.ten}</p><div class="ct"><div><button class="product-zoom-trigger" type="button" aria-label="Phóng to ảnh sản phẩm" aria-haspopup="dialog" onclick="PhongAnh.mo(this)">${anhSP(p,mauChon,'product-main-photo',true)}<span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"></circle><path d="m15 15 4.5 4.5M8 10.5h5m-2.5-2.5v5"></path></svg> Phóng to ảnh</span></button></div><div><h1 style="margin:0">${p.ten}</h1><p>Mã: ${p.ma}${p.form?' · Phom '+p.form:''}</p><p class="gia product-price">${gia(p)}${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}</p><p>${p.mo}</p>
-${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map((label,j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" data-color-option="${j}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<p class="product-size"><b>Kích cỡ</b> ${sz?'':'<small class="err">(chưa chọn)</small>'}<br>${p.sz.map(s=>`<button class="o ${s==sz?'sel':''}" aria-pressed="${s===sz}" onclick="sz='${s}';ct(${id});$('.product-size [aria-pressed=true]')?.focus()">${s}</button>`).join('')} <a href="#" onclick="tab='size';ct(${id});$('.tabs .on').focus();return false">Hướng dẫn chọn size</a></p><p><b>Số lượng</b><br><button class="o" aria-label="Giảm số lượng" data-step="down" onclick="qty=Math.max(1,qty-1);ct(${id});$('[data-step=down]')?.focus()">−</button> ${qty} <button class="o" aria-label="Tăng số lượng" data-step="up" onclick="qty=Math.min(${p.ton},qty+1);ct(${id});$('[data-step=up]')?.focus()">+</button></p><p><button onclick="them(${id})">Thêm vào giỏ</button><button class="o" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>
-<div class="tabs">${[['mo','Mô tả'],['tp','Thông số'],['size','Bảng size'],['cs','Giao hàng và đổi trả']].map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';ct(${id})">${l}</button>`).join('')}</div><div style="padding:16px 0">${T}</div><h2>Sản phẩm liên quan</h2><div class="grid">${SP.filter(x=>x.id!=id).sort((a,b)=>(b.loai==p.loai)-(a.loai==p.loai)).slice(0,4).map(the).join('')}</div></div>`;veAnhMau()}
+${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map((label,j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" data-color-option="${j}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<div class="product-size"><b>${p.sz===EU?'Kích cỡ châu Âu (EU)':'Kích cỡ'}</b>
+<div class="size-options" data-size-options></div>
+<p class="stock-status" role="status" data-stock-status></p>
+<button class="o" type="button" onclick="moTab(${id},'size')">Hướng dẫn chọn size</button></div>
+<p class="product-quantity"><b>Số lượng</b><br><button class="o" aria-label="Giảm số lượng" data-step="down" onclick="doiSoLuong(${id},-1)">−</button>
+<span data-quantity>1</span><button class="o" aria-label="Tăng số lượng" data-step="up" onclick="doiSoLuong(${id},1)">+</button></p>
+<p><button data-buy type="button" onclick="them(${id})">Thêm vào giỏ</button><button class="o" data-buy type="button" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>
+<div class="tabs">${[['mo','Mô tả'],['tp','Thông số'],['size','Bảng size'],['care','Bảo quản'],['cs','Giao hàng và đổi trả']].map(([k,l])=>`<button class="${k==tab?'on':''}" aria-pressed="${k===tab}" onclick="moTab(${id},'${k}')">${l}</button>`).join('')}</div><div style="padding:16px 0">${T}</div><h2>Sản phẩm liên quan</h2><div class="grid">${SP.filter(x=>x.id!=id).sort((a,b)=>(b.loai==p.loai)-(a.loai==p.loai)).slice(0,4).map(the).join('')}</div></div>`;capNhatLuaChon(p);veAnhMau()}
 function doiMau(id,i){
   const p=sp(id),label=p?.bienThe?.[i];
   if(cur!==id||!label)return;
@@ -378,14 +462,40 @@ function doiMau(id,i){
   });
   const info=$('[data-current-color]');
   if(info)info.textContent=label;
+  const care=$('[data-care-body]');
+  if(care)care.outerHTML=baoQuan(p,label);
+  capNhatLuaChon(p);
 }
-const inCart=id=>cart.filter(item=>item.id==id).reduce((total,item)=>total+item.q,0);
-function them(id,ngay){if(!sz)return toast('Vui lòng chọn kích cỡ');if(inCart(id)+qty>sp(id).ton)return toast('Số lượng vượt quá giới hạn của sản phẩm');const mau=sp(id).bienThe?.[mauChon];const c=cart.find(x=>x.id==id&&x.sz==sz&&x.mau===mau);c?c.q+=qty:cart.push({id,sz,mau,q:qty});luu();ngay?gio():toast('Đã thêm vào giỏ hàng')}
-function doi(i,d){if(d>0&&inCart(cart[i].id)>=sp(cart[i].id).ton)return toast('Đã đạt số lượng tối đa');cart[i].q+=d;if(cart[i].q<1)cart.splice(i,1);luu();gio()}
-function gio(){show(`<h2>Giỏ hàng</h2>${cart.length?bang(['Sản phẩm','Size','Số lượng','Thành tiền'],cart.map((c,i)=>[`${sp(c.id).ten}${c.mau?`<br><small>${esc(c.mau)}</small>`:''}`,c.sz,`<button class="o" onclick="doi(${i},-1)">−</button>${c.q}<button class="o" onclick="doi(${i},1)">+</button>`,vnd(sp(c.id).gia*c.q)]))+`<p>Tạm tính: ${vnd(tam())}<br>Phí giao hàng: ${vnd(ship())}</p><h3>Tổng cộng: ${vnd(tam()+ship())}</h3><button onclick="muaHang()">Tiến hành đặt hàng</button>`:'<p>Giỏ hàng đang trống. Hãy chọn một sản phẩm.</p>'}${dong}`)}
+function them(id,ngay){
+  if(!sz)return toast('Vui lòng chọn kích cỡ');
+  const p=sp(id),mau=p.bienThe?.[mauChon];
+  if(qty>conThem(p,sz,mau))return toast('Số lượng vượt quá tồn của màu và size đã chọn');
+  const line=cart.find(item=>cungBienThe(item,p,sz,mau));
+  if(line)line.q+=qty;
+  else cart.push({id,sz,mau,q:qty});
+  luu();
+  capNhatLuaChon(p);
+  ngay?gio():toast('Đã thêm vào giỏ hàng');
+}
+function doi(i,d){
+  const line=cart[i];
+  if(!line)return;
+  const p=sp(line.id);
+  if(d>0&&conThem(p,line.sz,line.mau)<1)return toast('Đã đạt số lượng còn lại của màu và size này');
+  line.q+=d;
+  if(line.q<1)cart.splice(i,1);
+  luu();
+  if(cur)capNhatLuaChon(sp(cur));
+  gio();
+}
+function baoLoiTon(){
+  gio();
+  toast('Có sản phẩm vượt tồn kho. Hãy giảm số lượng hoặc chọn màu hay size khác.');
+}
+function gio(){show(`<h2>Giỏ hàng</h2>${cart.length?bang(['Sản phẩm','Size','Số lượng','Thành tiền'],cart.map((c,i)=>[`${sp(c.id).ten}${c.mau?`<br><small>${esc(c.mau)}</small>`:''}`,nhanSize(sp(c.id),c.sz),`<button class="o" onclick="doi(${i},-1)">−</button>${c.q}<button class="o" onclick="doi(${i},1)">+</button>`,vnd(sp(c.id).gia*c.q)]))+`<p>Tạm tính: ${vnd(tam())}<br>Phí giao hàng: ${vnd(ship())}</p><h3>Tổng cộng: ${vnd(tam()+ship())}</h3><button onclick="muaHang()">Tiến hành đặt hàng</button>`:'<p>Giỏ hàng đang trống. Hãy chọn một sản phẩm.</p>'}${dong}`)}
 function dat(){show(`<h2>Thông tin nhận hàng</h2><p>Đây là đơn mẫu, không thu tiền hoặc giao hàng. Hãy dùng thông tin giả lập.</p><form onsubmit="gui(event)"><label>Họ và tên<input name="ten" value="${esc(me.ten)}" required></label><label>Số điện thoại<input name="sdt" type="tel" value="${esc(me.sdt)}" required></label><label>Email<input name="mail" type="email" value="${esc(me.mail)}" required></label><label>Địa chỉ nhận hàng<input name="dc" required></label><label>Ghi chú<textarea name="gc" rows="2"></textarea></label><label>Thanh toán<select name="tt"><option>Thanh toán khi nhận hàng</option><option>Chuyển khoản ngân hàng</option></select></label><p>Tổng thanh toán: <b>${vnd(tam()+ship())}</b></p><p class="err" id="e"></p><button>Xác nhận đặt hàng</button>${dong}</form>`)}
-function gui(ev){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target));if(!cart.length)return gio();if(!/^0\d{9}$/.test(o.sdt))return $('#e').textContent='Số điện thoại gồm 10 số, bắt đầu bằng 0';
-const h={ma:'DH'+Date.now().toString().slice(-6),ngay:new Date().toLocaleDateString('vi-VN'),tt:o.tt,tien:tam()+ship(),sl:dem(),ten:o.ten,mail:me.mail};save('don2',[h,...load('don2',[])]);cart=[];luu();show(`<h2>Đặt hàng thành công</h2><p>Cảm ơn ${esc(o.ten)}. Mã đơn của bạn là <b>${h.ma}</b>, tổng ${vnd(h.tien)}. Đơn mô phỏng được lưu trên trình duyệt này.</p>${dong}`)}
+function gui(ev){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target));if(!cart.length)return gio();if(gioVuotTon())return baoLoiTon();if(!/^0\d{9}$/.test(o.sdt))return $('#e').textContent='Số điện thoại gồm 10 số, bắt đầu bằng 0';
+const h={ma:'DH'+Date.now().toString().slice(-6),ngay:new Date().toLocaleDateString('vi-VN'),tt:o.tt,tien:tam()+ship(),sl:dem(),ten:o.ten,mail:me.mail,items:cart.map(line=>({...line}))};if(!save('don2',[h,...load('don2',[])]))return toast('Chưa lưu được đơn. Vui lòng thử lại.');cart=[];luu();if(cur)capNhatLuaChon(sp(cur));show(`<h2>Đặt hàng thành công</h2><p>Cảm ơn ${esc(o.ten)}. Mã đơn của bạn là <b>${h.ma}</b>, tổng ${vnd(h.tien)}. Đơn mô phỏng được lưu trên trình duyệt này.</p>${dong}`)}
 function don(){if(dangDemo)return lichSuDemo();if(!me)return dn('Đăng nhập để xem đơn hàng của bạn.',don);show('<h2>Đơn hàng của bạn</h2>'+bang(['Mã đơn','Ngày','Số lượng','Thanh toán','Tổng'],load('don2',[]).filter(h=>h.mail==me.mail).map(h=>[h.ma,h.ngay,h.sl,h.tt,vnd(h.tien)]))+dong)}
 /* ===== Tài khoản: đăng ký, đăng nhập, đăng xuất ===== */
 let me=load('me',null),sau=null;
@@ -455,15 +565,17 @@ function xemDatDemo(){
 }
 function xacNhanDemo(){
   if(!dangDemo||!cart.length)return gio();
+  if(gioVuotTon())return baoLoiTon();
   const order={
     ma:'DEMO-'+Date.now().toString(36).toUpperCase(),
     ngay:new Date().toLocaleDateString('vi-VN'),
     tong:tam()+ship(),
-    items:cart.map(({id,sz,mau,q})=>({ten:sp(id).ten,sz,mau,q}))
+    items:cart.map(({id,sz,mau,q})=>({id,ten:sp(id).ten,sz,mau,q}))
   };
-  save(DEMO_ORDERS,[order,...load(DEMO_ORDERS,[])]);
+  if(!save(DEMO_ORDERS,[order,...load(DEMO_ORDERS,[])]))return toast('Chưa lưu được đơn. Vui lòng thử lại.');
   cart=[];
   luu();
+  if(cur)capNhatLuaChon(sp(cur));
   show(`<h2>Đã tạo đơn mẫu</h2><p>Mã đơn <b>${order.ma}</b> · Tổng ${vnd(order.tong)}</p>
     <p>Bạn có thể mở lại đơn này từ mục Đơn mẫu trên đầu trang.</p>
     <button type="button" onclick="don()">Xem lịch sử đơn mẫu</button>${dong}`);
@@ -475,7 +587,12 @@ function lichSuDemo(){
     <ul>${order.items.map(item=>`<li>${esc(item.ten)} · size ${esc(item.sz)}${item.mau?' · '+esc(item.mau):''} × ${esc(item.q)}</li>`).join('')}</ul>
     <p><b>${vnd(order.tong)}</b></p></section>`).join(''):'<p>Chưa có đơn mẫu. Chọn một sản phẩm và đặt thử để xem kết quả tại đây.</p>'}${dong}`);
 }
-const muaHang=()=>dangDemo?xemDatDemo():me?dat():dn('Vui lòng đăng nhập hoặc tạo tài khoản để đặt hàng.',dat);
+function muaHang(){
+  if(!cart.length)return gio();
+  if(gioVuotTon())return baoLoiTon();
+  if(dangDemo)return xemDatDemo();
+  return me?dat():dn('Vui lòng đăng nhập hoặc tạo tài khoản để đặt hàng.',dat);
+}
 function route(){
   const hash=location.hash;
   if(hash==='#app')return;
