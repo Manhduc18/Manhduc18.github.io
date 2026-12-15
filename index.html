@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="store.css?v=hang-va-size"></head><body>
+<link rel="stylesheet" href="store.css?v=co-giay"></head><body>
 <a class="skip" href="#app">Đến nội dung</a>
 <div class="notice" id="demo-status" hidden></div>
 <header class="site-header"><div class="header-inner">
@@ -45,7 +45,7 @@
 <script src="product-colors.js?v=3"></script>
 <script src="product-zoom.js?v=1"></script>
 <script src="catalog-extra.js?v=2"></script>
-<script src="product-details.js?v=1"></script>
+<script src="product-details.js?v=2"></script>
 <script>
 const money=n=>Math.round(n).toLocaleString('vi-VN'),vnd=n=>money(n)+' ₫',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -54,11 +54,11 @@ const img=(a,alt,c='',urgent=false,attrs='')=>`<img class="${c}" ${attrs} src="$
 const TP=(cl,f,m,g='Giặt máy dưới 30°C, lộn trái khi giặt, không dùng chất tẩy mạnh, ủi mặt trái vải')=>[['Chất liệu',cl],['Form dáng',f],['Màu sắc',m],['Xuất xứ','Việt Nam'],['Bảo quản',g]];
 const A=['S','M','L','XL'],J=['29','30','31','32'];
 const Q=['29','30','31','32','33','34'];
-const EU=['39','40','41','42','43','44'];
+const EU=ChiTietSP.shoeSizes.map(([size])=>size);
+const US_GIAY=Object.fromEntries(ChiTietSP.shoeSizes.map(([eu,us])=>[eu,us]));
 const BELT=['85 cm','90 cm','95 cm','100 cm','105 cm'];
 const BANG_DO={
   quan:{cot:'Vòng eo (cm)',dong:Q.map((size,i)=>[size,`${72+i*2}–${74+i*2+(i>2?1:0)}`])},
-  giay:{cot:'Chiều dài bàn chân (cm)',dong:EU.map((size,i)=>[size,['24,5','25','25,5','26','26,5','27'][i]])},
   lung:{cot:'Vòng eo tham khảo (cm)',dong:BELT.map((size,i)=>[size,`${80+i*5}–${90+i*5}`])}
 };
 const DM={
@@ -166,7 +166,9 @@ const linkSP=(id,i)=>`#sp${id}${i?`/${i}`:''}`;
 const mauKhop=(m,chon)=>m===chon||(chon==='Xanh'&&m.startsWith('Xanh '));
 const khopBienThe=(p,mauList)=>Math.max(0,p.bienThe?.findIndex(mau=>mauList.some(chon=>mauKhop(mau,chon)))??0);
 const nhomSize=(sizes,title,chip)=>`<div class="size-group"><small>${title}</small><div>${sizes.map(s=>chip('sz',s)).join('')}</div></div>`;
-const bangDo=key=>bang([key==='giay'?'Size châu Âu (EU)':'Size',BANG_DO[key].cot],BANG_DO[key].dong);
+const bangDo=key=>key==='giay'?
+  bang(['EU','US nam','Chiều dài bàn chân (cm)'],ChiTietSP.shoeSizes):
+  bang(['Size',BANG_DO[key].cot],BANG_DO[key].dong);
 function bangSize(p){
   if(p.sz===Q)return bangDo('quan');
   if(p.sz===EU)return bangDo('giay');
@@ -381,11 +383,17 @@ function gioVuotTon(){
 function capNhatLuaChon(p){
   const group=$('[data-size-options]');
   if(!group)return;
-  const mau=p.bienThe?.[mauChon],orders=donHangKho();
-  group.innerHTML=p.sz.map(s=>{
-    const con=tonTheoSize(p,s,mau,orders);
-    const name=nhanSize(p,s);
-    return `<button type="button" class="o size-option ${s===sz?'sel':''}" aria-pressed="${s===sz}" ${con?'':'disabled'} onclick="chonSize(${p.id},'${s}')"><span>${name}</span>${con?'':'<small>Hết hàng</small>'}</button>`;
+  const mau=p.bienThe?.[mauChon],orders=donHangKho(),shoe=p.sz===EU;
+  const selected=$('[data-selected-shoe-size]');
+  if(selected)selected.textContent=sz?US_GIAY[sz]+' ('+sz+')':'US nam (EU)';
+  const availability=p.sz.map(s=>tonTheoSize(p,s,mau,orders));
+  const legend=$('[data-shoe-stock-legend]');
+  if(legend)legend.hidden=availability.every(n=>n>0);
+  group.innerHTML=p.sz.map((s,index)=>{
+    const con=availability[index];
+    const name=shoe?US_GIAY[s]+' ('+s+')':s;
+    const accessible=shoe?`aria-label="US nam ${US_GIAY[s]}, EU ${s}${con?'':', hết hàng'}"`:'';
+    return `<button type="button" class="o size-option ${s===sz?'sel':''}" aria-pressed="${s===sz}" ${accessible} ${con?'':'disabled'} onclick="chonSize(${p.id},'${s}')"><span>${name}</span>${con||shoe?'':'<small>Hết hàng</small>'}</button>`;
   }).join('');
   const stock=sz?tonTheoSize(p,sz,mau,orders):0;
   const inCart=sz?trongGio(p,sz,mau):0;
@@ -432,16 +440,35 @@ function baoQuan(p,mau){
     <dl class="care-list">${rows.map(([label,desc])=>`<div><dt>${esc(label)}</dt><dd>${esc(desc)}</dd></div>`).join('')}</dl>
     <p><small>Ưu tiên hướng dẫn trên nhãn của sản phẩm khi có khác biệt.</small></p></div>`;
 }
+function thongSoSanPham(p,mau){
+  const rows=p.tp.filter(([label])=>label!=='Bảo quản'&&(!p.mau||label!=='Màu sắc'));
+  const material=p.tp.find(([label])=>label==='Chất liệu')?.[1];
+  const composition=ChiTietSP.fiberComposition[p.id];
+  if(composition)rows.splice(1,0,['Thành phần sợi tham khảo',composition]);
+  if(material&&(p.sz===EU||p.sz===BELT)){
+    const [outer,other]=material.split(', ');
+    rows.splice(1,0,[p.sz===EU?'Thân giày':'Dây lưng',outer.replace(/^Mũ /,'')]);
+    if(other){
+      if(p.sz===BELT)rows.splice(2,0,['Khóa',other.replace(/^khóa /,'')]);
+      else if(other.startsWith('đệm '))rows.splice(2,0,['Đệm',other.slice(4)]);
+      else rows.splice(2,0,['Đế',other.replace(/^đế /,'')]);
+    }
+  }
+  if(p.mau)rows.push(['Màu sắc',`<span data-current-color>${esc(mau||p.mau)}</span>`]);
+  return bang(['Thông số','Chi tiết'],rows);
+}
 function ct(id){
 const p=sp(id),mau=p.bienThe?.[mauChon];
 cur=id;
 document.title=p.ten+' | M STORE';
-const T={mo:moTaChiTiet(p),care:baoQuan(p,mau),tp:bang(['Thông số','Chi tiết'],p.mau?[...p.tp.filter(([label])=>label!=='Màu sắc'&&label!=='Bảo quản'),['Màu sắc',`<span data-current-color>${esc(mau||p.mau)}</span>`]]:p.tp.filter(([label])=>label!=='Bảo quản')),size:bangSize(p)+(p.sz===EU?'<p><small>Đo từ gót đến ngón chân dài nhất khi mang loại tất bạn thường dùng. Số đo theo bảng chỉ để tham khảo.</small></p>':'<p><small>Nếu số đo nằm giữa hai size, hãy cân nhắc chọn size lớn hơn.</small></p>'),cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>'}[tab];
+const T={mo:moTaChiTiet(p),care:baoQuan(p,mau),tp:thongSoSanPham(p,mau),size:bangSize(p)+(p.sz===EU?'<p><small>Đo cả hai chân từ gót đến ngón dài nhất và lấy số đo lớn hơn. Quy đổi US–EU mang tính tham khảo vì phom giày có thể khác nhau. <a href="https://www.nike.com/sg/size-fit/mens-footwear">Nguồn quy đổi</a>.</small></p>':'<p><small>Nếu số đo nằm giữa hai size, hãy cân nhắc chọn size lớn hơn.</small></p>'),cs:'<p>Giao trong 2–4 ngày làm việc. Miễn phí giao hàng từ 500.000 ₫ và hỗ trợ đổi trả trong 30 ngày theo điều kiện của cửa hàng.</p><p><a href="#giao-hang">Thông tin giao hàng</a> · <a href="#doi-tra">Chính sách đổi trả</a></p>'}[tab];
 $('#app').innerHTML=`<div class="w"><p><a href="#" onclick="veTrangChu();return false">Trang chủ</a> / ${p.loai} / ${p.ten}</p><div class="ct"><div><button class="product-zoom-trigger" type="button" aria-label="Phóng to ảnh sản phẩm" aria-haspopup="dialog" onclick="PhongAnh.mo(this)">${anhSP(p,mauChon,'product-main-photo',true)}<span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"></circle><path d="m15 15 4.5 4.5M8 10.5h5m-2.5-2.5v5"></path></svg> Phóng to ảnh</span></button></div><div><h1 style="margin:0">${p.ten}</h1><p>Mã: ${p.ma}${p.form?' · Phom '+p.form:''}</p><p class="gia product-price">${gia(p)}${p.cu?`<span class="tag">−${giam(p)}%</span>`:''}</p><p>${p.mo}</p>
-${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map((label,j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" data-color-option="${j}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<div class="product-size"><b>${p.sz===EU?'Kích cỡ châu Âu (EU)':'Kích cỡ'}</b>
+${p.bienThe?`<div class="product-colors"><b>Màu sắc</b><div>${p.bienThe.map((label,j)=>`<button type="button" class="o chip ${j===mauChon?'sel':''}" aria-pressed="${j===mauChon}" data-color-option="${j}" onclick="doiMau(${id},${j})">${tronMau(label)}${label}</button>`).join('')}</div></div>`:''}<div class="product-size ${p.sz===EU?'shoe-size':''}">
+${p.sz===EU?`<div class="shoe-size-heading"><div><b>Kích cỡ</b> <span data-selected-shoe-size>US nam (EU)</span></div><button class="o" type="button" onclick="moTab(${id},'size')">Hướng dẫn chọn size</button></div>`:'<b>Kích cỡ</b>'}
 <div class="size-options" data-size-options></div>
+${p.sz===EU?`<small class="shoe-availability-legend" data-shoe-stock-legend hidden>Size gạch chéo đã hết hàng.</small>`:''}
 <p class="stock-status" role="status" data-stock-status></p>
-<button class="o" type="button" onclick="moTab(${id},'size')">Hướng dẫn chọn size</button></div>
+${p.sz===EU?'':`<button class="o" type="button" onclick="moTab(${id},'size')">Hướng dẫn chọn size</button>`}</div>
 <p class="product-quantity"><b>Số lượng</b><br><button class="o" aria-label="Giảm số lượng" data-step="down" onclick="doiSoLuong(${id},-1)">−</button>
 <span data-quantity>1</span><button class="o" aria-label="Tăng số lượng" data-step="up" onclick="doiSoLuong(${id},1)">+</button></p>
 <p><button data-buy type="button" onclick="them(${id})">Thêm vào giỏ</button><button class="o" data-buy type="button" onclick="them(${id},1)">Mua ngay</button></p><p><small>Miễn phí giao hàng từ 500.000 ₫. Đổi trả 30 ngày.</small></p></div></div>

@@ -64,21 +64,41 @@ const ChiTietSP = (() => {
     return rows;
   }
 
-  // All counts belong to the demo catalog. Each product has a fixed allocation per color and size.
+  const fiberComposition = {
+    7: '95% cotton, 5% elastane', 8: '90% polyester, 10% elastane',
+    9: '80% cotton, 20% polyester', 10: '60% cotton, 40% acrylic',
+    11: '100% polyester', 12: '55% linen, 45% cotton',
+    13: '65% polyester, 32% viscose, 3% elastane', 14: '97% cotton, 3% elastane',
+    23: '95% cotton, 5% elastane', 24: '100% cotton', 25: '100% cotton', 26: '100% cotton',
+    27: '98% cotton, 2% elastane', 28: '97% cotton, 3% elastane', 29: '100% cotton',
+    30: '65% polyester, 32% viscose, 3% elastane', 31: '70% cotton, 30% polyester',
+    32: '100% cotton', 33: '95% cotton, 5% elastane', 34: '92% polyester, 8% elastane',
+    35: '100% cotton', 36: '55% linen, 45% cotton', 37: '65% cotton, 35% acrylic',
+    38: '100% cotton', 39: '70% polyester, 27% viscose, 3% elastane',
+    47: '100% cotton', 48: '100% cotton', 49: '98% cotton, 2% elastane',
+    50: '70% cotton, 30% polyester', 51: '65% polyester, 32% viscose, 3% elastane'
+  };
+  const shoeSizes = [
+    ['39','6.5','24,1'], ['40','7','24,6'], ['41','8','25,4'], ['42','8.5','25,9'],
+    ['42.5','9','26,2'], ['43','9.5','26,7'], ['44','10','27,1'], ['44.5','10.5','27,5'],
+    ['45','11','27,9'], ['46','12','28,7']
+  ];
+  const exampleStock = {
+    1: [4,10,35,0,48,72,112,23,67,132,56,19],
+    17: [0,0,0,0,0,10,35,48,72,0]
+  };
+  // Fixed sample stock for each SKU. A refresh must never generate a different count.
   function initialStock(product, size, color) {
     const sizes = product.sz;
     const colors = product.bienThe || [undefined];
     const sizeIndex = sizes.indexOf(size);
     const colorIndex = colors.indexOf(color);
     if (sizeIndex < 0 || colorIndex < 0) return 0;
-    const options = sizes.length * colors.length;
     const index = colorIndex * sizes.length + sizeIndex;
-    const unavailable = (product.id * 7) % options;
-    // Showcase an unavailable size on the polo and keep the interview sneaker size 42 available.
-    const emptyIndex = product.id === 1 ? 3 : product.id === 17 ? 0 : unavailable;
-    if (index === emptyIndex) return 0;
-    const rank = index < emptyIndex ? index : index - 1;
-    return Math.floor(product.ton / (options - 1)) + (rank < product.ton % (options - 1) ? 1 : 0);
+    const example = exampleStock[product.id]?.[index];
+    if (example !== undefined) return example;
+    if (product.id !== 17 && sizeIndex === (product.id + colorIndex * 3) % sizes.length) return 0;
+    return 1 + (product.id * 53 + index * 37) % 200;
   }
-  return { care, styleByType, fitNotes, initialStock };
+  return { care, styleByType, fitNotes, initialStock, fiberComposition, shoeSizes };
 })();

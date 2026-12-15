@@ -19,7 +19,7 @@ Chế độ dùng thử sử dụng giỏ và lịch sử đơn riêng. Người
 
 - 54 sản phẩm và bốn bộ sưu tập phối đồ. Các sản phẩm có tùy chọn màu dùng chung một ảnh gốc để giữ phom dáng, góc chụp và nền ảnh.
 - Menu danh mục có ảnh, tìm kiếm theo tên hoặc mã, lọc theo danh mục, phom dáng, màu, kích cỡ và giá.
-- Trang chi tiết có tồn theo màu và size, bảng giày EU, hướng dẫn bảo quản theo sản phẩm và giỏ hàng theo từng tổ hợp màu và size.
+- Trang chi tiết có tồn mẫu theo màu và size, quy đổi size giày US nam–EU, tỷ lệ sợi tham khảo, hướng dẫn bảo quản và giỏ hàng theo từng tổ hợp màu và size.
 - Giao diện thích ứng cho máy tính và điện thoại. Các trang giao hàng, đổi trả và trợ lý trả lời theo từ khóa đều dùng dữ liệu mẫu.
 
 ## Cách triển khai
