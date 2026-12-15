@@ -406,8 +406,7 @@ function capNhatLuaChon(p){
   const status=$('[data-stock-status]');
   status.classList.toggle('err',Boolean(sz)&&!stock);
   status.textContent=!sz?'Chọn size để xem số lượng còn lại.':
-    !stock?nhanSize(p,sz)+' đã hết hàng ở lựa chọn này.':
-    nhanSize(p,sz)+' còn '+stock+' sản phẩm'+(inCart?' · '+inCart+' trong giỏ':'')+'.';
+    !stock?'Hết hàng.':'Còn '+stock+' sản phẩm.';
 }
 function chonSize(id,size){
   sz=size;
