@@ -384,9 +384,8 @@ function capNhatLuaChon(p){
   const mau=p.bienThe?.[mauChon],orders=donHangKho();
   group.innerHTML=p.sz.map(s=>{
     const con=tonTheoSize(p,s,mau,orders);
-    const label=con?'Còn '+con:'Hết hàng';
     const name=nhanSize(p,s);
-    return `<button type="button" class="o size-option ${s===sz?'sel':''}" aria-pressed="${s===sz}" aria-label="${name}, ${label}" ${con?'':'disabled'} onclick="chonSize(${p.id},'${s}')"><span>${name}</span><small>${label}</small></button>`;
+    return `<button type="button" class="o size-option ${s===sz?'sel':''}" aria-pressed="${s===sz}" ${con?'':'disabled'} onclick="chonSize(${p.id},'${s}')"><span>${name}</span>${con?'':'<small>Hết hàng</small>'}</button>`;
   }).join('');
   const stock=sz?tonTheoSize(p,sz,mau,orders):0;
   const inCart=sz?trongGio(p,sz,mau):0;
