@@ -256,19 +256,26 @@ const MENU=[
   {ten:'Thông tin',loai:[],sanPham:[]}
 ];
 const linkDM=c=>'#danh-muc/'+encodeURIComponent(c);
+function veSanPhamMenu(products){
+  return products.map(p=>`<a href="${linkSP(p.id,0)}">${img(p.anh[0],p.ten)}<span>${p.ten}</span><small>${vnd(p.gia)}</small></a>`).join('');
+}
+function capNhatXemTruocMenu(entry,i,category=''){
+  const preview=entry.querySelector('.mega-products');
+  if(!preview||preview.dataset.preview===category)return;
+  const products=category?SP.filter(p=>trongLoai(p,category)).slice(0,3):MENU[i].sanPham.map(sp);
+  preview.innerHTML=veSanPhamMenu(products);
+  preview.dataset.preview=category;
+}
 function veMenu(){
   $('#site-nav').innerHTML='<a class="nav-home" href="#" onclick="veTrangChu();return false">Trang chủ</a>'+MENU.map(({ten,loai,sanPham,tatCa},i)=>{
-    const links=loai.length?loai.map(c=>`<a href="${linkDM(c)}">${c}</a>`).join(''):
+    const links=loai.length?loai.map(c=>`<a href="${linkDM(c)}" data-preview-category="${esc(c)}">${c}</a>`).join(''):
       '<a href="#giao-hang">Giao hàng</a><a href="#doi-tra">Chính sách đổi trả</a><button type="button" onclick="dongMenu();troGiup(\'size\')">Hướng dẫn chọn size</button>';
-    const products=sanPham.map(id=>{
-      const p=sp(id);
-      return `<a href="${linkSP(id,0)}">${img(p.anh[0],p.ten)}<span>${p.ten}</span><small>${vnd(p.gia)}</small></a>`;
-    }).join('');
+    const products=veSanPhamMenu(sanPham.map(sp));
     return `<div class="nav-entry" data-menu="${i}">
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="menu-${i}" onclick="bamMenu(${i})">${ten}<span class="chevron" aria-hidden="true"></span></button>
       <div class="mega-menu ${products?'':'mega-info'}" id="menu-${i}" hidden>
-        <div class="mega-links">${links}${tatCa?`<a class="mega-all" href="${linkDM(tatCa)}">Xem tất cả ${tatCa.toLowerCase()} <span aria-hidden="true">↗</span></a>`:''}</div>
-        ${products?`<div class="mega-products">${products}</div>`:''}
+        <div class="mega-links">${links}${tatCa?`<a class="mega-all" href="${linkDM(tatCa)}" data-preview-category="${esc(tatCa)}">Xem tất cả ${tatCa.toLowerCase()} <span aria-hidden="true">↗</span></a>`:''}</div>
+        ${products?`<div class="mega-products" data-preview="">${products}</div>`:''}
       </div>
     </div>`;
   }).join('')+'<a class="nav-home" href="#phoi-do">Phối đồ</a>';
@@ -278,6 +285,7 @@ function moMenu(i,hover=false){
   if(menuDangMo===i)return;
   dongMenu();
   const entry=$('[data-menu="'+i+'"]');
+  capNhatXemTruocMenu(entry,i);
   entry.querySelector('.nav-toggle').setAttribute('aria-expanded','true');
   entry.querySelector('.mega-menu').hidden=false;
   menuDangMo=i;
@@ -303,6 +311,13 @@ function ganMenu(){
   nav.querySelectorAll('.nav-entry').forEach((entry,i)=>{
     entry.querySelector('.nav-toggle').addEventListener('pointerenter',e=>{
       if(e.pointerType==='mouse'&&matchMedia('(min-width: 741px)').matches&&!nav.querySelector('.mega-menu:focus-within'))moMenu(i,true);
+    });
+    entry.querySelectorAll('[data-preview-category]').forEach(link=>{
+      const previewCategory=()=>capNhatXemTruocMenu(entry,i,link.dataset.previewCategory);
+      link.addEventListener('focus',previewCategory);
+      link.addEventListener('pointerenter',event=>{
+        if(event.pointerType==='mouse')previewCategory();
+      });
     });
   });
   nav.addEventListener('pointerleave',()=>{
