@@ -42,7 +42,7 @@
           <input id="welcome-email" name="EMAIL" type="email" autocomplete="email" placeholder="ban@example.com" maxlength="254" required>
           <button class="primary" type="submit">Đăng ký nhận tin</button>
         </fieldset>
-        <p id="welcome-signup-status">Đăng ký nhận tin sẽ mở sớm.</p>
+        <p id="welcome-signup-status" hidden>Biểu mẫu xác nhận sẽ mở trong tab mới.</p>
       </form>
       <p id="welcome-terms">Miễn phí giao hàng cho đơn từ <strong id="welcome-minimum"></strong>.</p>
       <button class="welcome-browse" type="button" onclick="this.closest('dialog').close();xem('Tất cả')">Xem sản phẩm <span aria-hidden="true">↗</span></button>
@@ -727,7 +727,7 @@ function moUuDaiDauTrang(){
   const signup=$('#welcome-signup');
   if(signup.getAttribute('action')?.startsWith('https://')){
     signup.querySelector('fieldset').disabled=false;
-    $('#welcome-signup-status').textContent='Biểu mẫu xác nhận sẽ mở trong tab mới.';
+    $('#welcome-signup-status').hidden=false;
   }
   $('#welcome-minimum').textContent=vnd(MOC_MIEN_PHI_GIAO);
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
