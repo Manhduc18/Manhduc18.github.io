@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="store.css?v=uu-dai"></head><body>
+<link rel="stylesheet" href="store.css?v=nhan-tin"></head><body>
 <a class="skip" href="#app">Đến nội dung</a>
 <div class="notice" id="demo-status" hidden></div>
 <header class="site-header"><div class="header-inner">
@@ -27,15 +27,25 @@
   <div><h2>Hỗ trợ</h2><a href="#giao-hang">Giao hàng</a><a href="#doi-tra">Chính sách đổi trả</a><button onclick="troGiup('size')">Hướng dẫn chọn size</button><button onclick="moChat(true)">Trợ lý mua sắm</button></div>
 </div></footer>
 <dialog id="dlg" aria-label="Thông tin M STORE"></dialog>
-<dialog id="welcome-offer" aria-labelledby="welcome-title" aria-describedby="welcome-terms">
+<dialog id="welcome-offer" aria-labelledby="welcome-title" aria-describedby="welcome-description">
   <div class="welcome-offer-layout">
     <img class="welcome-offer-photo" src="assets/lookbook-hang-ngay.jpg" alt="" decoding="async" loading="lazy">
     <div class="welcome-offer-copy">
       <button class="o welcome-offer-close" type="button" aria-label="Đóng thông báo ưu đãi" autofocus onclick="this.closest('dialog').close()">×</button>
       <p class="eyebrow">M STORE</p>
-      <h2 id="welcome-title">Giao hàng miễn phí</h2>
-      <p id="welcome-terms">Áp dụng cho đơn từ <strong id="welcome-minimum"></strong>.</p>
-      <button class="primary" type="button" onclick="this.closest('dialog').close();xem('Tất cả')">Xem sản phẩm <span aria-hidden="true">↗</span></button>
+      <h2 id="welcome-title">Hàng mới &amp; ưu đãi</h2>
+      <p id="welcome-description">Đăng ký nhận email khi M STORE có hàng mới hoặc chương trình ưu đãi.</p>
+      <!-- Add the HTTPS action from the store's Mailchimp email-only embedded form to enable signup. -->
+      <form id="welcome-signup" method="post" target="_blank" rel="noopener" aria-label="Đăng ký nhận email từ M STORE">
+        <fieldset disabled aria-describedby="welcome-signup-status">
+          <label for="welcome-email">Email của bạn</label>
+          <input id="welcome-email" name="EMAIL" type="email" autocomplete="email" placeholder="ban@example.com" maxlength="254" required>
+          <button class="primary" type="submit">Đăng ký nhận tin</button>
+        </fieldset>
+        <p id="welcome-signup-status">Đăng ký nhận tin sẽ mở sớm.</p>
+      </form>
+      <p id="welcome-terms">Miễn phí giao hàng cho đơn từ <strong id="welcome-minimum"></strong>.</p>
+      <button class="welcome-browse" type="button" onclick="this.closest('dialog').close();xem('Tất cả')">Xem sản phẩm <span aria-hidden="true">↗</span></button>
     </div>
   </div>
 </dialog>
@@ -714,6 +724,11 @@ function moUuDaiDauTrang(){
   const key='mstore-welcome-free-shipping';
   try{if(sessionStorage.getItem(key))return}catch{}
   const dialog=$('#welcome-offer');
+  const signup=$('#welcome-signup');
+  if(signup.getAttribute('action')?.startsWith('https://')){
+    signup.querySelector('fieldset').disabled=false;
+    $('#welcome-signup-status').textContent='Biểu mẫu xác nhận sẽ mở trong tab mới.';
+  }
   $('#welcome-minimum').textContent=vnd(MOC_MIEN_PHI_GIAO);
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
   dialog.showModal();
