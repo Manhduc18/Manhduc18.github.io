@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="store.css?v=co-giay"></head><body>
+<link rel="stylesheet" href="store.css?v=uu-dai"></head><body>
 <a class="skip" href="#app">Đến nội dung</a>
 <div class="notice" id="demo-status" hidden></div>
 <header class="site-header"><div class="header-inner">
@@ -27,6 +27,18 @@
   <div><h2>Hỗ trợ</h2><a href="#giao-hang">Giao hàng</a><a href="#doi-tra">Chính sách đổi trả</a><button onclick="troGiup('size')">Hướng dẫn chọn size</button><button onclick="moChat(true)">Trợ lý mua sắm</button></div>
 </div></footer>
 <dialog id="dlg" aria-label="Thông tin M STORE"></dialog>
+<dialog id="welcome-offer" aria-labelledby="welcome-title" aria-describedby="welcome-terms">
+  <div class="welcome-offer-layout">
+    <img class="welcome-offer-photo" src="assets/lookbook-hang-ngay.jpg" alt="" decoding="async" loading="lazy">
+    <div class="welcome-offer-copy">
+      <button class="o welcome-offer-close" type="button" aria-label="Đóng thông báo ưu đãi" autofocus onclick="this.closest('dialog').close()">×</button>
+      <p class="eyebrow">M STORE</p>
+      <h2 id="welcome-title">Giao hàng miễn phí</h2>
+      <p id="welcome-terms">Áp dụng cho đơn từ <strong id="welcome-minimum"></strong>.</p>
+      <button class="primary" type="button" onclick="this.closest('dialog').close();xem('Tất cả')">Xem sản phẩm <span aria-hidden="true">↗</span></button>
+    </div>
+  </div>
+</dialog>
 <dialog id="zoom-dialog" aria-labelledby="zoom-title">
   <div class="zoom-header">
     <h2 id="zoom-title">Xem ảnh sản phẩm</h2>
@@ -120,7 +132,8 @@ try{dangDemo=sessionStorage.getItem(DEMO_SESSION)==='1'}catch{}
 const khoaGio=()=>dangDemo?DEMO_CART:'cart2';
 const docGio=()=>load(khoaGio(),[]).map(line=>line.id===1&&!line.mau?{...line,mau:sp(1).mau}:line);
 let cart=docGio(),cur=0,loai='Tất cả',tu='',xep=0,sz='',qty=1,mauChon=0,tab='mo';
-const tam=()=>cart.reduce((s,c)=>s+sp(c.id).gia*c.q,0),ship=()=>!cart.length||tam()>=5e5?0:3e4,dem=()=>cart.reduce((s,c)=>s+c.q,0),giam=p=>Math.round((1-p.gia/p.cu)*100);
+const MOC_MIEN_PHI_GIAO=500000;
+const tam=()=>cart.reduce((s,c)=>s+sp(c.id).gia*c.q,0),ship=()=>!cart.length||tam()>=MOC_MIEN_PHI_GIAO?0:3e4,dem=()=>cart.reduce((s,c)=>s+c.q,0),giam=p=>Math.round((1-p.gia/p.cu)*100);
 const luu=()=>{save(khoaGio(),cart);$('#sl').textContent=dem()},D=()=>$('#dlg'),dong='<button type="button" class="o" onclick="D().close()">Đóng</button>';
 const bang=(h,r)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Chưa có dữ liệu</td></tr>`}</table></div>`;
 function toast(t){document.querySelector('.toast')?.remove();const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;(D().open?D():document.body).append(e);setTimeout(()=>e.remove(),2000)}
@@ -696,5 +709,15 @@ if(/^(xin )?(chao|hello|hi\b|alo)/.test(t))return 'Chào bạn! Bạn đang tìm
 return 'Mình là trợ lý tự động, trả lời được về size, sản phẩm, giá, giao hàng, đổi trả và thanh toán. Bạn thử hỏi “áo polo dưới 350k” nhé.'}
 function hoiNhanh(q){noi(esc(q),1);setTimeout(()=>noi(traLoi(q)),300)}
 function hoi(ev){ev.preventDefault();const q=$('#cin').value.trim();if(q){$('#cin').value='';hoiNhanh(q)}}
-addEventListener('hashchange',route);ganMenu();veThanhDemo();luu();tkBar();route();
+function moUuDaiDauTrang(){
+  if(dangDemo||location.hash==='#demo'||$('dialog[open]'))return;
+  const key='mstore-welcome-free-shipping';
+  try{if(sessionStorage.getItem(key))return}catch{}
+  const dialog=$('#welcome-offer');
+  $('#welcome-minimum').textContent=vnd(MOC_MIEN_PHI_GIAO);
+  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+  dialog.showModal();
+  try{sessionStorage.setItem(key,'1')}catch{}
+}
+addEventListener('hashchange',route);ganMenu();veThanhDemo();luu();tkBar();route();moUuDaiDauTrang();
 </script></body></html>
